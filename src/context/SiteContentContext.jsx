@@ -1,0 +1,87 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import defaultContact from '../data/contact.json'
+
+const SiteContentContext = createContext(null)
+
+const DEFAULT_BOOKING_CONFIG = {
+  lunchSlots: [
+    '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM',
+    '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM'
+  ],
+  dinnerSlots: [
+    '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM', '8:30 PM',
+    '9:00 PM', '9:30 PM', '10:00 PM', '10:30 PM', '11:00 PM'
+  ]
+}
+
+function normalizeContact(content) {
+  const phoneNumbers = Array.isArray(content?.phoneNumbers) ? content.phoneNumbers : []
+  return {
+    ...defaultContact,
+    ...content,
+    phone1: content?.phone1 || phoneNumbers[0] || defaultContact.phone1,
+    phone2: content?.phone2 || phoneNumbers[1] || defaultContact.phone2,
+    timings: {
+      ...defaultContact.timings,
+      ...(content?.timings || {})
+    }
+  }
+}
+
+function normalizeBookingConfig(content) {
+  return {
+    lunchSlots: Array.isArray(content?.lunchSlots) && content.lunchSlots.length
+      ? content.lunchSlots
+      : DEFAULT_BOOKING_CONFIG.lunchSlots,
+    dinnerSlots: Array.isArray(content?.dinnerSlots) && content.dinnerSlots.length
+      ? content.dinnerSlots
+      : DEFAULT_BOOKING_CONFIG.dinnerSlots
+  }
+}
+
+export function SiteContentProvider({ children }) {
+  const [contact, setContact] = useState(defaultContact)
+  const [bookingConfig, setBookingConfig] = useState(DEFAULT_BOOKING_CONFIG)
+
+  useEffect(() => {
+    let active = true
+
+    Promise.allSettled([
+      fetch('/api/content/contact').then((res) => res.ok ? res.json() : {}),
+      fetch('/api/content/booking-config').then((res) => res.ok ? res.json() : {})
+    ]).then(([contactResult, bookingResult]) => {
+      if (!active) return
+      if (contactResult.status === 'fulfilled') {
+        setContact(normalizeContact(contactResult.value))
+      }
+      if (bookingResult.status === 'fulfilled') {
+        setBookingConfig(normalizeBookingConfig(bookingResult.value))
+      }
+    })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const bookingTimeSlots = useMemo(() => [
+    ...bookingConfig.lunchSlots.map((slot) => ({ slot, period: 'Lunch' })),
+    ...bookingConfig.dinnerSlots.map((slot) => ({ slot, period: 'Dinner' }))
+  ], [bookingConfig])
+
+  const value = useMemo(() => ({
+    contact,
+    bookingConfig,
+    bookingTimeSlots
+  }), [contact, bookingConfig, bookingTimeSlots])
+
+  return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>
+}
+
+// This module intentionally co-locates the provider and its matching hook.
+// eslint-disable-next-line react-refresh/only-export-components
+export function useSiteContent() {
+  const context = useContext(SiteContentContext)
+  if (!context) throw new Error('useSiteContent must be used within a SiteContentProvider')
+  return context
+}

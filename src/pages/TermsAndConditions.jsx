@@ -2,9 +2,10 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Scale, Clock, Wine, Shirt, AlertCircle, FileCheck, Mail, Phone } from 'lucide-react'
 import SEO from '../components/SEO'
-import contactData from '../data/contact.json'
+import { useSiteContent } from '../context/SiteContentContext'
 
 export default function TermsAndConditions() {
+  const { contact: contactData } = useSiteContent()
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])

@@ -3,35 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle, Calendar, Clock, Users, Phone, Mail, MapPin, Sparkles, ChevronRight, ChevronDown, Check, ShieldCheck } from 'lucide-react'
 import SEO from '../components/SEO'
 import CorporatePackagesSection from '../components/CorporatePackagesSection'
-
-const timeSlots = [
-  // Lunch Slots
-  { slot: '12:00 PM', period: 'Lunch' },
-  { slot: '12:30 PM', period: 'Lunch' },
-  { slot: '1:00 PM', period: 'Lunch' },
-  { slot: '1:30 PM', period: 'Lunch' },
-  { slot: '2:00 PM', period: 'Lunch' },
-  { slot: '2:30 PM', period: 'Lunch' },
-  { slot: '3:00 PM', period: 'Lunch' },
-  { slot: '3:30 PM', period: 'Lunch' },
-  // Dinner Slots
-  { slot: '6:30 PM', period: 'Dinner' },
-  { slot: '7:00 PM', period: 'Dinner' },
-  { slot: '7:30 PM', period: 'Dinner' },
-  { slot: '8:00 PM', period: 'Dinner' },
-  { slot: '8:30 PM', period: 'Dinner' },
-  { slot: '9:00 PM', period: 'Dinner' },
-  { slot: '9:30 PM', period: 'Dinner' },
-  { slot: '10:00 PM', period: 'Dinner' },
-  { slot: '10:30 PM', period: 'Dinner' },
-  { slot: '11:00 PM', period: 'Dinner' }
-]
+import { useSiteContent } from '../context/SiteContentContext'
 
 const partySizes = [
   '1 Guest', '2 Guests', '3 Guests', '4 Guests', '5-6 Guests', '7-10 Guests', '10+ Guests (Corporate)'
 ]
 
 export default function Book() {
+  const { bookingTimeSlots: timeSlots } = useSiteContent()
   const [activeMode, setActiveMode] = useState('table') // 'table' | 'corporate'
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false)
   const timeDropdownRef = useRef(null)

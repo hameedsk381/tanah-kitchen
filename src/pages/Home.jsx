@@ -16,30 +16,8 @@ import {
 
 import SEO from '../components/SEO'
 import { useMenu } from '../context/MenuContext'
+import { useSiteContent } from '../context/SiteContentContext'
 import CorporatePackagesSection from '../components/CorporatePackagesSection'
-
-const timeSlots = [
-  // Lunch Slots
-  { slot: '12:00 PM', period: 'Lunch' },
-  { slot: '12:30 PM', period: 'Lunch' },
-  { slot: '1:00 PM', period: 'Lunch' },
-  { slot: '1:30 PM', period: 'Lunch' },
-  { slot: '2:00 PM', period: 'Lunch' },
-  { slot: '2:30 PM', period: 'Lunch' },
-  { slot: '3:00 PM', period: 'Lunch' },
-  { slot: '3:30 PM', period: 'Lunch' },
-  // Dinner Slots
-  { slot: '6:30 PM', period: 'Dinner' },
-  { slot: '7:00 PM', period: 'Dinner' },
-  { slot: '7:30 PM', period: 'Dinner' },
-  { slot: '8:00 PM', period: 'Dinner' },
-  { slot: '8:30 PM', period: 'Dinner' },
-  { slot: '9:00 PM', period: 'Dinner' },
-  { slot: '9:30 PM', period: 'Dinner' },
-  { slot: '10:00 PM', period: 'Dinner' },
-  { slot: '10:30 PM', period: 'Dinner' },
-  { slot: '11:00 PM', period: 'Dinner' }
-]
 
 const guestOptions = ['1-4 Guests', '5-10 Guests', '11-20 Guests', '21-50 Guests', '50+ Guests']
 
@@ -72,6 +50,7 @@ function NonVegMark() {
 
 export default function Home() {
   const { bentoItems } = useMenu()
+  const { bookingTimeSlots: timeSlots } = useSiteContent()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -103,6 +82,8 @@ export default function Home() {
 
   // Form State
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const [errors, setErrors] = useState({})
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false)
   const timeDropdownRef = useRef(null)
@@ -156,14 +137,31 @@ export default function Home() {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const errs = validate()
     if (Object.keys(errs).length > 0) {
       setErrors(errs)
       return
     }
-    setSubmitted(true)
+    setSubmitting(true)
+    setSubmitError('')
+    try {
+      const res = await fetch('/api/reservations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'Could not submit your reservation. Please try again.')
+      }
+      setSubmitted(true)
+    } catch (err) {
+      setSubmitError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -1458,11 +1456,16 @@ export default function Home() {
                       />
                     </div>
 
+                    {submitError && (
+                      <p role="alert" className="text-xs text-red-600 font-body">{submitError}</p>
+                    )}
+
                     <button
                       type="submit"
+                      disabled={submitting}
                       className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] hover:text-white shadow-lg w-full py-4 text-xs font-bold tracking-widest mt-2"
                     >
-                      Submit Event Inquiry
+                      {submitting ? 'Submitting…' : 'Submit Event Inquiry'}
                     </button>
                   </form>
                 </div>

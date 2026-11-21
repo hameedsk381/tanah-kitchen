@@ -1,9 +1,10 @@
 import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Phone, MessageCircle, MapPin } from 'lucide-react'
-import contactData from '../data/contact.json'
+import { useSiteContent } from '../context/SiteContentContext'
 
 export default function LocationSection() {
+  const { contact: contactData } = useSiteContent()
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-100px' })
 

@@ -407,6 +407,7 @@ export function MenuProvider({ children }) {
       rawMenuData: menuData,
       bentoItems,
       updateBentoSlot,
+      resetBento,
       
       galleryCategories: galleryData.categories || [],
       galleryItems: galleryData.items || [],
@@ -414,6 +415,7 @@ export function MenuProvider({ children }) {
       updateGalleryItem,
       deleteGalleryItem,
       updateGalleryItemCategory,
+      resetGallery,
       
       
     }),
@@ -430,12 +432,14 @@ export function MenuProvider({ children }) {
       
       bentoItems,
       updateBentoSlot,
+      resetBento,
       
       galleryData,
       addGalleryItem,
       updateGalleryItem,
       deleteGalleryItem,
       updateGalleryItemCategory,
+      resetGallery,
       
       
     ]

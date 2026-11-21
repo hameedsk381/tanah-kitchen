@@ -30,7 +30,7 @@ const MenuItemSchema = new mongoose.Schema(
     },
     image: {
       type: String,
-      default: '/assets/Tanha Food/food-1.webp'
+      default: ''
     },
     tags: {
       type: [String],

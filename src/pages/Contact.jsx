@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { MapPin, Phone, MessageSquare, Mail, Clock, CheckCircle } from 'lucide-react'
-import contactData from '../data/contact.json'
 import SEO from '../components/SEO'
+import { useSiteContent } from '../context/SiteContentContext'
 
 export default function Contact() {
+  const { contact: contactData } = useSiteContent()
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -120,7 +121,7 @@ export default function Contact() {
                   <div>
                     <h4 className="font-display text-base font-bold text-[#5E332E] mb-1">Address</h4>
                     <p className="whitespace-pre-line text-xs text-[#1E1B18]/80 font-body leading-relaxed">
-                      Tanah Bar &amp; Kitchen, 5th Floor, Vaishnavi Splendora, opp Meenakshi Bamboos, beside AIG Hospital, Gachibowli, Hyderabad, Telangana 500032
+                      {contactData.address}
                     </p>
                     <p className="text-[11px] text-[#5E332E] font-semibold mt-2">✦ Ample valet parking available</p>
                   </div>
@@ -132,7 +133,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="font-display text-base font-bold text-[#5E332E] mb-1">Reservations &amp; Inquiries</h4>
-                    <p className="text-xs text-[#1E1B18]/80 font-body">+91 89777 30291</p>
+                    <p className="text-xs text-[#1E1B18]/80 font-body">{contactData.phone1}</p>
                   </div>
                 </div>
 
@@ -142,7 +143,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="font-display text-base font-bold text-[#5E332E] mb-1">E-Mail</h4>
-                    <p className="text-xs text-[#1E1B18]/80 font-body">reservations@tanahkitchen.com</p>
+                    <p className="text-xs text-[#1E1B18]/80 font-body">{contactData.email}</p>
                   </div>
                 </div>
 
@@ -152,8 +153,9 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="font-display text-base font-bold text-[#5E332E] mb-1">Opening Hours</h4>
-                    <p className="text-xs text-[#1E1B18]/80 font-body font-medium">Monday – Sunday: 12:00 PM – 12:00 AM</p>
-                    <p className="text-[11px] text-[#5E332E] font-semibold mt-1">✦ Open 7 Days a Week</p>
+                    <p className="text-xs text-[#1E1B18]/80 font-body font-medium">{contactData.timings.weekdays}</p>
+                    <p className="text-xs text-[#1E1B18]/80 font-body font-medium">{contactData.timings.weekends}</p>
+                    <p className="text-[11px] text-[#5E332E] font-semibold mt-1">✦ {contactData.timings.note}</p>
                   </div>
                 </div>
               </div>

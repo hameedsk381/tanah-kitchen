@@ -21,6 +21,7 @@ import { AdminUser } from './models/AdminUser.js'
 import { Content } from './models/Content.js'
 import { Reservation } from './models/Reservation.js'
 import { Storage } from '@google-cloud/storage'
+import { resetBentoDefaults, resetGalleryDefaults } from './lib/seed.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -458,7 +459,7 @@ app.post('/api/menu/item', async (req, res) => {
     category: req.body.category || 'Lunch',
     price: Number(req.body.price) || 0,
     desc: req.body.desc || '',
-    image: req.body.image || '/assets/Tanha Food/food-1.webp',
+    image: req.body.image || '',
     tags: req.body.tags || [],
     special: Boolean(req.body.special),
     nonVeg: Boolean(req.body.nonVeg),
@@ -552,6 +553,16 @@ app.put('/api/bento/slot/:index', async (req, res) => {
   }
 })
 
+app.post('/api/bento/reset', async (req, res) => {
+  try {
+    const items = await resetBentoDefaults()
+    res.json({ success: true, count: items.length })
+  } catch (err) {
+    console.error('Bento reset error:', err)
+    res.status(500).json({ error: 'Failed to reset Bento grid' })
+  }
+})
+
 app.get('/api/gallery', async (req, res) => {
   try {
     let categories = []
@@ -640,13 +651,24 @@ app.delete('/api/gallery/item/:id', async (req, res) => {
   }
 })
 
+app.post('/api/gallery/reset', async (req, res) => {
+  try {
+    const gallery = await resetGalleryDefaults()
+    res.json({ success: true, count: gallery.items.length })
+  } catch (err) {
+    console.error('Gallery reset error:', err)
+    res.status(500).json({ error: 'Failed to reset gallery' })
+  }
+})
+
 // ── 4. FILE UPLOADS & CLOUD STORAGE API ──
 app.get('/api/storage/status', (req, res) => {
   res.json({
-    engine: gcsBucket ? 'gcs' : 'local',
+    engine: gcsBucket ? 'gcs' : 'disabled',
     connected: Boolean(gcsBucket),
+    uploadsEnabled: Boolean(gcsBucket),
     bucket: gcsBucketName || null,
-    provider: gcsBucket ? 'Google Cloud Storage' : 'Local Disk (/uploads)'
+    provider: gcsBucket ? 'Google Cloud Storage' : 'Uploads unavailable (configure Google Cloud Storage)'
   })
 })
 

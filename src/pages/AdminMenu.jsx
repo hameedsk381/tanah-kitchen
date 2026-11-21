@@ -893,7 +893,7 @@ export default function AdminMenu() {
                       category: 'Lunch',
                       desc: '',
                       price: 499,
-                      image: '/assets/Tanha Food/food-1.webp',
+                      image: '',
                       tags: ['Chef Special'],
                       profile: { earthy: 50, smoky: 40, sweet: 20, spicy: 10 }
                     })
@@ -2101,10 +2101,13 @@ export default function AdminMenu() {
 
 const DEFAULT_CMS_TEMPLATES = {
   'contact': {
-    phoneNumbers: ['+91-8977730291', '+91-8977730292'],
-    whatsappNumber: '+91-8977730291',
+    brandName: 'Tanah Kitchen & Bar',
+    phone1: '89777 30291',
+    phone2: '89777 30292',
+    whatsappNumber: '+918977730291',
     email: 'reservations@tanahkitchen.com',
-    address: 'Sy no 43, 44 & 45, Khajaguda Hills, beside Lanco Hills Road, Chitrapuri Colony, Hyderabad, Telangana 500104'
+    address: '5th Floor, Vaishnavi Splendora, opp Meenakshi Bamboos, beside AIG Hospital, Gachibowli, Hyderabad, Telangana 500032',
+    mapUrl: 'https://maps.google.com/maps?q=17.44367702161119,78.36776618465711+(Tanah+Kitchen+%26+Bar)&t=&z=17&ie=UTF8&iwloc=&output=embed'
   },
   'menu-config': {
     chefRecommendationsTitle: 'CHEF RECOMMENDATIONS',
@@ -2120,8 +2123,6 @@ const DEFAULT_CMS_TEMPLATES = {
     lunchSlots: ['12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM'],
     dinnerSlots: ['6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM', '8:30 PM', '9:00 PM', '9:30 PM', '10:00 PM']
   },
-  'bar-menu': {},
-  'corporate': {}
 }
 
 function DynamicJsonForm({ data, onChange }) {
@@ -2210,7 +2211,7 @@ function DynamicJsonForm({ data, onChange }) {
 }
 
 function CmsEditor() {
-  const [keys] = useState(['contact', 'bar-menu', 'corporate', 'booking-config', 'menu-categories', 'gallery-categories', 'menu-config'])
+  const [keys] = useState(['contact', 'booking-config', 'menu-categories', 'gallery-categories', 'menu-config'])
   const [selectedKey, setSelectedKey] = useState('contact')
   const [dataStr, setDataStr] = useState('')
   const [isLoading, setIsLoading] = useState(false)

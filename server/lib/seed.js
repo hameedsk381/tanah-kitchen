@@ -63,3 +63,35 @@ export async function seedDefaults({ dir = DEFAULT_SEED_DIR, onlyIfEmpty = false
     await setCategories('gallery-categories', gallery.categories, log)
   }
 }
+
+export async function resetBentoDefaults({ dir = DEFAULT_SEED_DIR } = {}) {
+  const bento = readSeed(dir, 'bento.json')
+  const items = bento?.items || bento?.slots
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error('Bento seed data is missing or empty')
+  }
+
+  await BentoSlot.deleteMany({})
+  await BentoSlot.insertMany(items)
+  return items
+}
+
+export async function resetGalleryDefaults({ dir = DEFAULT_SEED_DIR } = {}) {
+  const gallery = readSeed(dir, 'gallery.json')
+  if (!gallery || !Array.isArray(gallery.items) || gallery.items.length === 0) {
+    throw new Error('Gallery seed data is missing or empty')
+  }
+
+  const items = gallery.items.map(({ spanClass, ...rest }) => (
+    spanClass ? { ...rest, span: spanClass } : rest
+  ))
+
+  await GalleryItem.deleteMany({})
+  await GalleryItem.insertMany(items)
+  await Content.findOneAndUpdate(
+    { key: 'gallery-categories' },
+    { data: { categories: gallery.categories || [] }, updatedAt: new Date() },
+    { upsert: true }
+  )
+  return { categories: gallery.categories || [], items }
+}

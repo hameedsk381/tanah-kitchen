@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, MessageSquare, Phone } from 'lucide-react'
-import contactData from '../data/contact.json'
+import { useSiteContent } from '../context/SiteContentContext'
 
 export default function FloatingActionBar() {
+  const { contact: contactData } = useSiteContent()
   const location = useLocation()
   const [isVisible, setIsVisible] = useState(false)
 

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Send, ArrowUp } from 'lucide-react'
-import contactData from '../data/contact.json'
 import { getCdnUrl } from '../utils/cdn'
+import { useSiteContent } from '../context/SiteContentContext'
 
 const EMAIL_PATTERN = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/
 
@@ -17,6 +17,7 @@ const footerLinks = [
 ]
 
 export default function Footer() {
+  const { contact: contactData } = useSiteContent()
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
   const [emailError, setEmailError] = useState('')
@@ -93,14 +94,14 @@ export default function Footer() {
               </li>
               <li>
                 <span className="text-[#E5E2DC] font-semibold">Reservations &amp; Hours:</span><br />
-                <a href="tel:+918977730291" className="hover:text-[#E5E2DC] transition-colors">
-                  📞 +91 89777 30291
+                <a href={`tel:${contactData.phone1.replace(/\s+/g, '')}`} className="hover:text-[#E5E2DC] transition-colors">
+                  📞 {contactData.phone1}
                 </a><br />
-                <a href="mailto:reservations@tanahkitchen.com" className="hover:text-[#E5E2DC] transition-colors">
-                  ✉️ reservations@tanahkitchen.com
+                <a href={`mailto:${contactData.email}`} className="hover:text-[#E5E2DC] transition-colors">
+                  ✉️ {contactData.email}
                 </a><br />
                 <span className="text-[11px] text-[#FAF8F5]/70 mt-1 block">
-                  Fri–Sat: 12 PM–12 AM | Sun–Thu: 12 PM–11 PM
+                  {contactData.timings.weekends} | {contactData.timings.weekdays}
                 </span>
               </li>
             </ul>

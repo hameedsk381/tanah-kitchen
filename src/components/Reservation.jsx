@@ -1,11 +1,7 @@
 import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Clock, Users, CheckCircle } from 'lucide-react'
-
-const timeSlots = [
-  '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM',
-  '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM', '8:30 PM',
-]
+import { useSiteContent } from '../context/SiteContentContext'
 
 const guestOptions = ['1 Guest', '2 Guests', '3 Guests', '4 Guests', '5 Guests', '6+ Guests']
 
@@ -13,6 +9,8 @@ const NAME_PATTERN = /^[a-zA-Z\s'\-]{2,80}$/
 const EMAIL_PATTERN = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/
 
 export default function Reservation() {
+  const { bookingTimeSlots } = useSiteContent()
+  const timeSlots = bookingTimeSlots.map(({ slot }) => slot)
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-100px' })
   const [submitted, setSubmitted] = useState(false)
