@@ -23,7 +23,7 @@ export default function Gallery() {
   }, [selectedCategory, galleryItems])
 
   return (
-    <main id="main-content" className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
+    <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
       <SEO
         title="Visual Gallery & Ambiance | Tanah Kitchen & Bar Hyderabad"
         description="Browse high-definition photos of Tanah Kitchen & Bar. Rooftop dining terrace, woven bamboo tree canopy, custom ceramics, signature dishes, and mixology cocktails in Gachibowli."

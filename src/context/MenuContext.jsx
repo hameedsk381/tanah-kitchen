@@ -141,7 +141,7 @@ export function MenuProvider({ children }) {
 
   // Bundled JSON is only the initial placeholder until the first server fetch completes.
   const [menuData, setMenuData] = useState({ categories: [], items: [] })
-  const [bentoItems, setBentoItems] = useState(DEFAULT_BENTO_ITEMS)
+  const [bentoItems, setBentoItems] = useState([])
   const [galleryData, setGalleryData] = useState({ categories: [], items: [] })
 
   const refreshFromServer = useCallback(async () => {
@@ -167,7 +167,7 @@ export function MenuProvider({ children }) {
 
       if (bentoRes.status === 'fulfilled' && bentoRes.value.ok) {
         const serverBento = await bentoRes.value.json()
-        if (Array.isArray(serverBento) && serverBento.length > 0) {
+        if (Array.isArray(serverBento)) {
           setBentoItems(serverBento)
           serverReachable = true
         }

@@ -81,7 +81,7 @@ export default function AboutUs() {
   const isSustainabilityInView = useInView(sustainabilityRef, { once: true, margin: '-100px' })
 
   return (
-    <main id="main-content" className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
+    <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
       <SEO
         title="Our Philosophy & Brand Story | Tanah Kitchen & Bar Gachibowli"
         description="Discover the story of Tanah Kitchen & Bar. Meaning 'Earth', Tanah is built branch by branch like a nest—celebrating community, rest, organic architecture, and authentic hospitality."

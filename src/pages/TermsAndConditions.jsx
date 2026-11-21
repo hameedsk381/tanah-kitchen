@@ -11,7 +11,7 @@ export default function TermsAndConditions() {
   }, [])
 
   return (
-    <main id="main-content" className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
+    <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
       <SEO
         title="Terms & Conditions | Tanah Kitchen & Bar Hyderabad"
         description="Review the Terms and Conditions of dining, reservations, resort casual dress code, and Liquid Library policies at Tanah Kitchen & Bar, Gachibowli."

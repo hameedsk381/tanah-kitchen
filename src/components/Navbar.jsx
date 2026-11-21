@@ -1,107 +1,214 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { useSiteContent } from '../context/SiteContentContext'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Menu, X } from 'lucide-react'
 import { getCdnUrl } from '../utils/cdn'
 
 const navLinks = [
   { label: 'Home', path: '/' },
-  { label: 'About', path: '/about' },
+  { label: 'Philosophy', path: '/about' },
   { label: 'Menu', path: '/menu' },
   { label: 'Gallery', path: '/gallery' },
-  { label: 'Contact', path: '/contact' }
+  { label: 'Book a Table', path: '/book' },
+  { label: 'Contact', path: '/contact' },
 ]
 
 export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
-  const { contact } = useSiteContent()
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50)
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
     return () => {
       document.body.style.overflow = ''
     }
   }, [menuOpen])
 
-  const closeMenu = () => setMenuOpen(false)
+  const isHome = location.pathname === '/'
 
   return (
-    <header className="tk-nav-shell">
-      <a className="tk-skip-link" href="#main-content">Skip to content</a>
-      <nav className="tk-nav" aria-label="Main navigation">
-        <div className="tk-nav-inner">
-          <Link to="/" className="tk-nav-logo" aria-label="Tanah Kitchen & Bar home">
-            <img
-              src={getCdnUrl('/assets/logos/logo-primary-horizontal-dark.png')}
-              alt="Tanah Kitchen & Bar"
-              fetchPriority="high"
-            />
-          </Link>
-
-          <ul className="tk-nav-links">
-            {navLinks.map((link) => (
-              <li key={link.path}>
-                <Link
-                  to={link.path}
-                  aria-current={location.pathname === link.path ? 'page' : undefined}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <Link to="/book" className="tk-button tk-button-primary tk-button-nav">
-            Reserve a table
-          </Link>
-
-          <button
-            type="button"
-            className="tk-nav-toggle"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </button>
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        {/* Top Announcement / Info Bar */}
+        <div
+          className={`hidden lg:block transition-all duration-300 text-[11px] font-medium tracking-wider ${ scrolled ? 'h-0 opacity-0 overflow-hidden py-0' : isHome ? 'py-2 bg-transparent text-[#E5E2DC]/90 border-none' : 'py-2 bg-[#4A2420] text-[#E5E2DC]/85 border-b border-[#E5E2DC]/15' }`}
+        >
+          <div className="max-w-7xl mx-auto px-8 flex justify-between items-center">
+            <div className="flex items-center gap-6">
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E5E2DC]" />
+                Opp. Meenakshi Bamboo Road, Gachibowli, Hyderabad
+              </span>
+              <span>•</span>
+              <span>Open Daily: 12:00 PM – 11:30 PM</span>
+            </div>
+            <div className="flex items-center gap-6">
+              <a href="tel:+918977730291" className="hover:text-[#E5E2DC] transition-colors">
+                📞 +91 89777 30291
+              </a>
+              <span className="text-[#E5E2DC]/40">|</span>
+              <span className="text-[#E5E2DC] font-semibold tracking-widest uppercase text-[10px]">
+                Architectural Gastronomy
+              </span>
+            </div>
+          </div>
         </div>
-      </nav>
 
+        {/* Main Sticky Navbar */}
+        <nav
+          className={`transition-all duration-300 ${ scrolled ? 'py-3.5 bg-[#5E332E]/95 backdrop-blur-md shadow-lg border-b border-[#E5E2DC]/20' : isHome ? 'py-4 lg:py-5 bg-transparent border-none shadow-none' : 'py-4 lg:py-5 bg-[#5E332E] border-b border-[#E5E2DC]/10' }`}
+          role="navigation"
+          aria-label="Main navigation"
+        >
+          <div className="max-w-7xl px-6 sm:px-8 flex items-center justify-between mx-auto">
+            {/* Logo */}
+            <Link
+              to="/"
+              className="flex items-center group bg-transparent border-none p-0 outline-none transition-transform duration-300 hover:scale-[1.02]"
+              aria-label="Tanah Kitchen & Bar Home"
+            >
+              <img
+                src={getCdnUrl('/assets/logos/logo-primary-horizontal-light.png')}
+                alt="Tanah Kitchen & Bar"
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
+                className="h-10 sm:h-12 md:h-14 lg:h-16 w-auto object-contain bg-transparent border-none shadow-none transition-all duration-300 group-hover:brightness-110 flex-shrink-0 [image-rendering:auto]"
+              />
+            </Link>
+
+            {/* Desktop Links */}
+            <ul className="hidden md:flex items-center gap-7 lg:gap-9">
+              {navLinks.map((link) => {
+                const isActive = location.pathname === link.path
+                return (
+                  <li key={link.label}>
+                    <Link
+                      to={link.path}
+                      className={`text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-200 relative py-1.5 ${ isActive ? 'text-[#E5E2DC]' : 'text-[#E5E2DC] hover:text-[#E5E2DC]' }`}
+                    >
+                      {link.label}
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-underline"
+                          className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#E5E2DC] rounded-full"
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+
+            {/* CTA Button (Desktop) */}
+            <div className="hidden md:flex items-center gap-4">
+              <Link
+                to="/book"
+                className="wp-btn-pill bg-[#E5E2DC] text-[#5E332E] hover:bg-white hover:text-[#5E332E] shadow-md text-xs font-bold px-6 py-2.5"
+              >
+                Book a Table
+              </Link>
+            </div>
+
+            {/* Mobile Hamburger */}
+            <button
+              className="md:hidden p-2.5 rounded-lg bg-white/5 border border-white/10 text-light-cream hover:text-accent-gold transition-colors"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Mobile Menu Drawer (WordPress Luxury Styling) */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            id="mobile-menu"
-            className="tk-mobile-menu"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-x-0 top-0 z-40 flex flex-col pt-24 px-8 pb-10 gap-6 shadow-2xl border-b border-[#E5E2DC]/20 bg-[#5E332E] text-[#E5E2DC]"
+            role="dialog"
+            aria-label="Mobile navigation menu"
           >
-            <div className="tk-mobile-menu-links">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={closeMenu}
-                  aria-current={location.pathname === link.path ? 'page' : undefined}
-                >
-                  {link.label}
-                </Link>
-              ))}
+            <div className="flex flex-col gap-4 text-center">
+              {navLinks.map((link, i) => {
+                const isActive = location.pathname === link.path
+                return (
+                  <motion.div
+                    key={link.label}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.04, duration: 0.3 }}
+                  >
+                    <Link
+                      to={link.path}
+                      className={`font-display text-xl font-bold block py-2 transition-colors duration-200 ${ isActive ? 'text-[#E5E2DC]' : 'text-[#E5E2DC] hover:text-[#E5E2DC]' }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </motion.div>
+                )
+              })}
             </div>
-            <div className="tk-mobile-menu-actions">
-              <Link to="/book" onClick={closeMenu} className="tk-button tk-button-primary">
-                Reserve a table
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25, duration: 0.3 }}
+              className="flex flex-col items-center gap-3 pt-2"
+            >
+              <Link
+                to="/book"
+                className="wp-btn-pill bg-[#E5E2DC] text-[#5E332E] hover:bg-white text-center justify-center w-full max-w-xs py-3 text-xs font-bold shadow-lg"
+              >
+                Book a Table
               </Link>
-              <a href={`tel:${contact.phone1.replace(/\s+/g, '')}`}>Call {contact.phone1}</a>
-              <p>Vaishnavi Splendora, Gachibowli</p>
-            </div>
+              <a
+                href="tel:+918977730291"
+                className="text-xs text-[#E5E2DC] font-semibold tracking-wider hover:underline"
+              >
+                📞 Call: +91 89777 30291
+              </a>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+
+      {/* Mobile Menu Backdrop */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-30 bg-black/60 md:hidden backdrop-blur-sm"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+    </>
   )
 }
