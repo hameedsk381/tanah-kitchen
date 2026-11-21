@@ -27,7 +27,8 @@ export default function Navbar() {
   }, [])
 
   useEffect(() => {
-    setMenuOpen(false)
+    const closeTimer = window.setTimeout(() => setMenuOpen(false), 0)
+    return () => window.clearTimeout(closeTimer)
   }, [location.pathname])
 
   useEffect(() => {

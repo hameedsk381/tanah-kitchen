@@ -5,7 +5,7 @@ import { Send, ArrowUp } from 'lucide-react'
 import { getCdnUrl } from '../utils/cdn'
 import { useSiteContent } from '../context/SiteContentContext'
 
-const EMAIL_PATTERN = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/
+const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
 const footerLinks = [
   { label: 'Home', path: '/' },

@@ -10,10 +10,6 @@ import {
   Clock,
   Check
 } from 'lucide-react'
-import {
-  LogoOwl
-} from '../components/illustrations'
-
 import SEO from '../components/SEO'
 import { useMenu } from '../context/MenuContext'
 import { useSiteContent } from '../context/SiteContentContext'
@@ -62,23 +58,14 @@ export default function Home() {
   const sec3Ref = useRef(null)
   const sec4Ref = useRef(null)
   const sec5Ref = useRef(null)
-  const sec6Ref = useRef(null)
   const sec7Ref = useRef(null)
-  const sec8Ref = useRef(null)
 
   const isSec2InView = useInView(sec2Ref, { once: true, margin: '-80px' })
   const isSecFoodInView = useInView(secFoodRef, { once: true, margin: '-80px' })
   const isSec3InView = useInView(sec3Ref, { once: true, margin: '-80px' })
   const isSec4InView = useInView(sec4Ref, { once: true, margin: '-80px' })
   const isSec5InView = useInView(sec5Ref, { once: true, margin: '-80px' })
-  const isSec6InView = useInView(sec6Ref, { once: true, margin: '-80px' })
   const isSec7InView = useInView(sec7Ref, { once: true, margin: '-80px' })
-  const isSec8InView = useInView(sec8Ref, { once: true, margin: '-80px' })
-
-  // Quick Hero Table Booking State
-  const [quickGuests, setQuickGuests] = useState('2 Guests')
-  const [quickMeal, setQuickMeal] = useState('Dinner (7:30 PM)')
-  const [selectedDishIndex, setSelectedDishIndex] = useState(0)
 
   // Form State
   const [submitted, setSubmitted] = useState(false)
@@ -1172,7 +1159,6 @@ export default function Home() {
           ========================================== */}
       <section
         id="contact-form"
-        ref={sec8Ref}
         className="wp-section bg-[#FAF8F5] text-[#1E1B18]"
       >
         <div className="wp-container">
