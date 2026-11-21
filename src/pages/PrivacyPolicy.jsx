@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
   }, [])
 
   return (
-    <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
+    <main id="main-content" className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
       <SEO
         title="Privacy Policy | Tanah Kitchen & Bar Hyderabad"
         description="Read the official Privacy Policy for Tanah Kitchen & Bar. Learn how we handle table reservation data, contact inquiries, personal information, and data security."

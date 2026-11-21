@@ -88,7 +88,7 @@ export default function Book() {
   }
 
   return (
-    <main className="flex-grow pt-24 bg-[#FAF8F5] text-[#1E1B18]">
+    <main id="main-content" className="flex-grow pt-24 bg-[#FAF8F5] text-[#1E1B18]">
       <SEO
         title="Reserve a Table & Corporate Dining | Tanah Kitchen & Bar Hyderabad"
         description="Book your table or host corporate dining events at Tanah Kitchen & Bar in Gachibowli. Select party size, date, time slots, and customized corporate dining packages."

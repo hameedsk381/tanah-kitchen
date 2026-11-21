@@ -241,7 +241,7 @@ export default function Menu() {
   const activeShowcaseItem = hoveredItem || filteredItems[0] 
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#1E1B18] pt-24 font-body">
+    <main id="main-content" className="min-h-screen bg-[#FAF8F5] text-[#1E1B18] pt-24 font-body">
       <SEO
         title="Curated Menu & Liquid Library | Tanah Kitchen & Bar"
         description="Explore the curated gastronomy and artisanal Liquid Library of Tanah Kitchen & Bar in Gachibowli, Hyderabad."
@@ -731,6 +731,6 @@ export default function Menu() {
           </div>
         </section>
       )}
-    </div>
+    </main>
   )
 }

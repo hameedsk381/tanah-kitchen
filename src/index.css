@@ -99,7 +99,7 @@
   /* Typography (Official Brand Typeface Tier) */
   --font-neuzon: 'Neuzon', 'Neuzon W00', 'Syne', system-ui, sans-serif;
   --font-heading-now: 'Heading Now', 'Heading Now W05', 'Oswald', 'Bebas Neue', sans-serif;
-  --font-ageo: 'Ageo', 'Ageo Personal Use', 'Outfit', 'Poppins', system-ui, sans-serif;
+  --font-ageo: 'Rethink Sans', Arial, sans-serif;
 
   --font-display: var(--font-neuzon);
   --font-secondary: var(--font-heading-now);
@@ -136,6 +136,946 @@ body {
 /* Form inputs font sizing for iOS touch devices to prevent zoom */
 input, select, textarea {
   font-size: 16px !important;
+}
+
+/* ============================================================
+   TANAH PLACE EXPERIENCE — PHOTOGRAPHY-LED HOME PAGE
+   ============================================================ */
+:root {
+  --tk-ink: #1e1b18;
+  --tk-paper: #faf8f5;
+  --tk-surface: #e5e2dc;
+  --tk-brand: #5e332e;
+  --tk-brand-dark: #4a2420;
+  --tk-line: rgba(30, 27, 24, 0.16);
+  --tk-wrap: 1200px;
+  --tk-nav: 72px;
+}
+
+.tk-skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 10px;
+  left: 24px;
+  transform: translateY(-180%);
+  padding: 12px 16px;
+  background: var(--tk-paper);
+  color: var(--tk-ink);
+  border: 2px solid var(--tk-ink);
+}
+
+.tk-skip-link:focus {
+  transform: translateY(0);
+}
+
+.tk-nav-shell {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+}
+
+.tk-nav {
+  height: var(--tk-nav);
+  background: var(--tk-paper);
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-nav-inner,
+.tk-wrap {
+  width: min(calc(100% - 48px), var(--tk-wrap));
+  margin-inline: auto;
+}
+
+.tk-nav-inner {
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 40px;
+}
+
+.tk-nav-logo img {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+
+.tk-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tk-nav-links a {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: rgba(30, 27, 24, 0.76);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tk-nav-links a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 7px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 180ms ease;
+}
+
+.tk-nav-links a:hover,
+.tk-nav-links a[aria-current='page'] {
+  color: var(--tk-ink);
+}
+
+.tk-nav-links a:hover::after,
+.tk-nav-links a[aria-current='page']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.tk-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.tk-button:hover {
+  transform: translateY(-2px);
+}
+
+.tk-button:active {
+  transform: translateY(0);
+}
+
+.tk-button svg,
+.tk-text-link svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 160ms ease;
+}
+
+.tk-button:hover svg,
+.tk-text-link:hover svg:last-child {
+  transform: translateX(3px);
+}
+
+.tk-button-primary {
+  background: var(--tk-brand);
+  color: var(--tk-paper);
+}
+
+.tk-button-primary:hover {
+  background: var(--tk-brand-dark);
+}
+
+.tk-button-secondary {
+  border-color: var(--tk-ink);
+  color: var(--tk-ink);
+  background: transparent;
+}
+
+.tk-button-secondary:hover {
+  background: var(--tk-ink);
+  color: var(--tk-paper);
+}
+
+.tk-button-nav {
+  min-height: 48px;
+}
+
+.tk-nav-toggle {
+  display: none;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--tk-ink);
+  border: 1px solid var(--tk-line);
+  border-radius: 2px;
+}
+
+.tk-nav-toggle svg {
+  width: 23px;
+  height: 23px;
+}
+
+.tk-mobile-menu {
+  min-height: 100svh;
+  padding: calc(var(--tk-nav) + 48px) 24px 40px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: var(--tk-brand-dark);
+  color: var(--tk-paper);
+}
+
+.tk-mobile-menu-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.tk-mobile-menu-links a {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(250, 248, 245, 0.18);
+  color: var(--tk-paper);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.tk-mobile-menu-actions {
+  display: grid;
+  gap: 16px;
+}
+
+.tk-mobile-menu-actions > a:not(.tk-button),
+.tk-mobile-menu-actions p {
+  color: rgba(250, 248, 245, 0.78);
+  font-size: 15px;
+  margin: 0;
+}
+
+.tk-home {
+  background: var(--tk-paper);
+  color: var(--tk-ink);
+}
+
+.tk-hero {
+  height: 100svh;
+  padding-top: var(--tk-nav);
+  display: grid;
+  grid-template-rows: minmax(360px, 54vh) 1fr;
+  overflow: hidden;
+}
+
+.tk-hero-photo {
+  overflow: hidden;
+  background: var(--tk-surface);
+}
+
+.tk-hero-photo img,
+.tk-photo img,
+.tk-dish-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.tk-hero-photo img {
+  object-position: center 52%;
+}
+
+.tk-hero-copy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 24px;
+  padding-block: 34px;
+}
+
+.tk-kicker {
+  margin: 0 0 12px;
+  color: var(--tk-brand);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tk-hero h1,
+.tk-section h2 {
+  margin: 0;
+  color: var(--tk-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.tk-hero h1 {
+  max-width: 650px;
+  font-size: clamp(42px, 4.15vw, 60px);
+  line-height: 0.98;
+}
+
+.tk-hero-action {
+  justify-self: stretch;
+  width: 100%;
+  max-width: 470px;
+}
+
+.tk-hero-action p,
+.tk-reserve-copy > p {
+  margin: 0 0 22px;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.tk-section {
+  height: 100svh;
+  padding-block: 112px 72px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.tk-section h2 {
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 1.04;
+}
+
+.tk-visit-grid,
+.tk-reserve-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.tk-visit-grid {
+  height: 100%;
+  max-height: calc(100svh - 184px);
+}
+
+.tk-visit-panel {
+  min-width: 0;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  background: var(--tk-surface);
+}
+
+.tk-visit-panel .tk-address {
+  margin: 42px 0 32px;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 3.4vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.tk-visit-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: auto;
+}
+
+.tk-visit-details > div {
+  border-top: 1px solid var(--tk-line);
+  padding-top: 16px;
+}
+
+.tk-visit-details svg {
+  width: 19px;
+  height: 19px;
+  margin-bottom: 12px;
+  color: var(--tk-brand);
+}
+
+.tk-visit-details p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.tk-actions {
+  margin-top: 34px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.tk-text-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tk-ink);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.tk-photo {
+  margin: 0;
+  overflow: hidden;
+  background: var(--tk-surface);
+}
+
+.tk-visit .tk-photo {
+  min-height: 610px;
+}
+
+.tk-photo-develops img {
+  animation: tk-develop 1.6s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes tk-develop {
+  from { filter: grayscale(1) contrast(.86); transform: scale(1.025); opacity: .68; }
+  to { filter: none; transform: scale(1); opacity: 1; }
+}
+
+.tk-menu-preview {
+  background: #f1eee9;
+}
+
+.tk-section-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 48px;
+  align-items: end;
+  margin-bottom: 48px;
+}
+
+.tk-dish-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 42px 24px;
+}
+
+.tk-dish-card {
+  min-width: 0;
+}
+
+.tk-dish-image {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--tk-surface);
+}
+
+.tk-dish-image img {
+  transition: transform 260ms ease;
+}
+
+.tk-dish-card:hover .tk-dish-image img {
+  transform: scale(1.03);
+}
+
+.tk-dish-copy {
+  padding-top: 18px;
+}
+
+.tk-dish-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tk-dish-heading h3,
+.tk-dish-heading span {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.tk-dish-copy p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 8px 0 0;
+  color: var(--tk-ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.tk-place-head {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+
+.tk-place-action {
+  max-width: 470px;
+  justify-self: stretch;
+}
+
+.tk-place-action p {
+  margin: 0 0 22px;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.tk-photo-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.tk-photo-pair .tk-photo {
+  aspect-ratio: 4 / 3;
+}
+
+.tk-photo-pair img {
+  transition: transform 260ms ease;
+}
+
+.tk-photo-pair .tk-photo:hover img {
+  transform: scale(1.025);
+}
+
+.tk-reserve {
+  background: var(--tk-brand);
+  color: var(--tk-paper);
+}
+
+.tk-reserve-grid {
+  align-items: center;
+}
+
+.tk-reserve-copy {
+  padding: 48px 72px 48px 0;
+}
+
+.tk-reserve .tk-kicker,
+.tk-reserve h2,
+.tk-reserve-copy > p {
+  color: var(--tk-paper);
+}
+
+.tk-reserve-copy > p {
+  max-width: 520px;
+  margin-top: 24px;
+}
+
+.tk-reserve .tk-button-primary {
+  margin-top: 10px;
+  background: var(--tk-paper);
+  color: var(--tk-brand-dark);
+}
+
+.tk-reserve-photo {
+  aspect-ratio: 4 / 3;
+}
+
+.tk-button:focus-visible,
+.tk-text-link:focus-visible,
+.tk-nav a:focus-visible,
+.tk-nav-toggle:focus-visible,
+.tk-dish-image:focus-visible {
+  outline: 3px solid #0a0a0a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #ffffff;
+}
+
+/* Override legacy utility classes that suppress keyboard focus. */
+*:focus-visible {
+  outline: 3px solid #0a0a0a !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px #ffffff !important;
+}
+
+@media (max-width: 900px) {
+  :root { --tk-nav: 64px; }
+
+  .tk-nav-inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .tk-nav-links,
+  .tk-button-nav {
+    display: none;
+  }
+
+  .tk-nav-toggle {
+    display: inline-flex;
+  }
+
+  .tk-nav-logo img {
+    height: 38px;
+  }
+
+  .tk-hero {
+    grid-template-rows: 48vh 1fr;
+  }
+
+  .tk-section {
+    height: auto;
+    min-height: auto;
+    padding-block: 88px 64px;
+  }
+
+  .tk-visit-grid,
+  .tk-reserve-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tk-visit-grid {
+    height: auto;
+    max-height: none;
+  }
+
+  .tk-visit .tk-photo {
+    min-height: 520px;
+  }
+
+  .tk-dish-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tk-reserve-copy {
+    padding: 24px 0 40px;
+  }
+}
+
+@media (max-width: 639px) {
+  .tk-nav-inner,
+  .tk-wrap {
+    width: min(calc(100% - 48px), var(--tk-wrap));
+  }
+
+  .tk-hero {
+    height: 100svh;
+    grid-template-rows: minmax(290px, 47vh) 1fr;
+  }
+
+  .tk-hero-copy {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-content: center;
+    padding-block: 24px;
+  }
+
+  .tk-hero h1 {
+    font-size: clamp(34px, 9.5vw, 42px);
+    line-height: 1.02;
+  }
+
+  .tk-hero-action {
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .tk-hero-action p {
+    margin-bottom: 16px;
+    font-size: 16px;
+  }
+
+  .tk-hero .tk-button,
+  .tk-reserve .tk-button,
+  .tk-actions .tk-button {
+    width: 100%;
+  }
+
+  .tk-section {
+    padding-block: 96px 56px;
+  }
+
+  .tk-section h2 {
+    font-size: 31px;
+  }
+
+  .tk-visit-panel {
+    padding: 24px;
+    overflow-wrap: anywhere;
+  }
+
+  .tk-visit-panel .tk-address {
+    margin-block: 32px 26px;
+    font-size: 42px;
+  }
+
+  .tk-visit-details,
+  .tk-section-head,
+  .tk-place-head,
+  .tk-photo-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .tk-visit-details {
+    gap: 22px;
+  }
+
+  .tk-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tk-visit .tk-photo {
+    width: 100%;
+    min-width: 0;
+    min-height: 430px;
+  }
+
+  .tk-section-head {
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 36px;
+  }
+
+  .tk-dish-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .tk-dish-image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .tk-place-action {
+    justify-self: start;
+  }
+
+  .tk-place-action p {
+    font-size: 16px;
+  }
+
+  .tk-photo-pair {
+    gap: 16px;
+  }
+
+  .tk-photo-pair .tk-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .tk-reserve-copy {
+    padding: 0 0 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-photo-develops img,
+  .tk-dish-image img,
+  .tk-photo-pair img,
+  .tk-button,
+  .tk-nav-links a::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.tk-actionbar {
+  display: none;
+}
+
+.tk-footer {
+  min-height: 100svh;
+  padding-block: 96px 28px;
+  background: var(--tk-brand-dark);
+  color: var(--tk-paper);
+}
+
+.tk-footer-close {
+  min-height: 220px;
+  padding-bottom: 64px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 48px;
+}
+
+.tk-footer-close p {
+  margin: 0 0 12px;
+}
+
+.tk-footer-close h2 {
+  max-width: 720px;
+  margin: 0;
+  color: var(--tk-paper);
+  font-family: var(--font-display);
+  font-size: clamp(38px, 4vw, 58px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -.025em;
+}
+
+.tk-footer-main {
+  margin-top: 64px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr .65fr;
+  gap: 48px;
+}
+
+.tk-footer-brand img {
+  width: auto;
+  height: 72px;
+  display: block;
+}
+
+.tk-footer h3 {
+  margin: 0 0 18px;
+  color: var(--tk-paper);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.tk-footer p,
+.tk-footer a {
+  color: rgba(250, 248, 245, .76);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.tk-footer a.tk-button {
+  min-height: 48px;
+  color: var(--tk-paper);
+  background: var(--tk-brand);
+  border-color: transparent;
+}
+
+.tk-footer p {
+  margin: 14px 0 0;
+}
+
+.tk-footer a {
+  min-height: 36px;
+  display: block;
+  text-decoration: none;
+}
+
+.tk-footer a:hover {
+  color: var(--tk-paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.tk-footer-legal {
+  margin-top: 72px;
+  padding-top: 22px;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  border-top: 1px solid rgba(250, 248, 245, .18);
+  color: rgba(250, 248, 245, .62);
+  font-size: 14px;
+}
+
+.tk-footer-legal > div {
+  display: flex;
+  gap: 24px;
+}
+
+.tk-footer-legal a {
+  min-height: 24px;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .tk-footer-close {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .tk-footer-main {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .tk-actionbar {
+    position: fixed;
+    z-index: 45;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: 1fr 52px;
+    gap: 8px;
+    padding: 8px 24px calc(8px + env(safe-area-inset-bottom));
+    background: var(--tk-paper);
+    border-top: 1px solid var(--tk-line);
+  }
+
+  .tk-actionbar .tk-button {
+    min-height: 52px;
+  }
+
+  .tk-actionbar-call {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--tk-ink);
+    color: var(--tk-ink);
+  }
+
+  .tk-actionbar-call svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .tk-home,
+  footer {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .tk-footer {
+    padding-top: 64px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .tk-footer-close {
+    min-height: 0;
+    padding-bottom: 48px;
+    gap: 28px;
+  }
+
+  .tk-footer-close h2 {
+    font-size: 38px;
+  }
+
+  .tk-footer-close .tk-button {
+    width: 100%;
+  }
+
+  .tk-footer-main {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .tk-footer-brand img {
+    height: 60px;
+  }
+
+  .tk-footer-legal {
+    margin-top: 52px;
+    flex-direction: column;
+  }
+
+  .tk-footer-legal > div {
+    gap: 16px;
+  }
+
+  .tk-footer-legal a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .tk-nav-inner,
+  .tk-wrap {
+    width: min(calc(100% - 32px), var(--tk-wrap));
+  }
+
+  .tk-visit-panel .tk-address {
+    font-size: 38px;
+  }
 }
 
 /* Folk Art Tiled Pattern Background (Clean) */
