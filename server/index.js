@@ -1,4 +1,6 @@
 import 'dotenv/config'
+import { replaceCollection } from './lib/replaceCollection.js'
+import { isBookingDate, isBookingPartySize, isBookingPhone, normalizeBookingConfig } from '../shared/booking.js'
 import express from 'express'
 import cors from 'cors'
 import compression from 'compression'
@@ -259,7 +261,7 @@ app.get('/api/auth/me', async (req, res) => {
     }
 
     res.status(401).json({ error: 'Session expired' })
-  } catch (err) {
+  } catch {
     res.status(401).json({ error: 'Invalid token' })
   }
 })
@@ -284,7 +286,7 @@ app.post('/api/auth/change-password', requireAdmin, async (req, res) => {
     await user.save()
 
     res.json({ success: true, message: 'Password updated successfully' })
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: 'Failed to update password' })
   }
 })
@@ -310,11 +312,11 @@ app.use('/api/content', (req, res, next) => {
 
 // ── NEW CMS CONTENT APIs ──
 app.get('/api/content/:key', async (req, res) => {
+  if (!isDbConnected()) return res.status(503).json({ error: 'Content temporarily unavailable' })
   try {
-    if (!isDbConnected()) return res.json({})
     const content = await Content.findOne({ key: req.params.key }).lean()
     return res.json(content ? content.data : {})
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: 'Failed to fetch content' })
   }
 })
@@ -327,7 +329,7 @@ app.put('/api/content/:key', async (req, res) => {
       { new: true, upsert: true }
     )
     res.json({ success: true, data: updated.data })
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: 'Failed to save content' })
   }
 })
@@ -360,10 +362,11 @@ app.post('/api/reservations', reservationLimiter, async (req, res) => {
   const errors = {}
   if (data.name.length < 2 || data.name.length > 80) errors.name = 'Valid name is required'
   if (!RESERVATION_EMAIL.test(data.email) || data.email.length > 120) errors.email = 'Valid email is required'
-  if (data.phone && (data.phone.length < 8 || data.phone.length > 30)) errors.phone = 'Invalid phone number'
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date) || Number.isNaN(Date.parse(data.date))) errors.date = 'Valid date is required'
+  if (!isBookingPhone(data.phone)) errors.phone = 'Valid phone number is required'
+  if (!isBookingDate(data.date)) errors.date = 'Choose a valid date from today onward'
   if (!data.time || data.time.length > 20) errors.time = 'Time is required'
-  if (!data.guests || data.guests.length > 40) errors.guests = 'Party size is required'
+  if (!isBookingPartySize(data.guests)) errors.guests = 'Party size is required'
+  if (data.seatingPreference.length > 60) errors.seatingPreference = 'Seating preference is too long'
   if (data.notes.length > 500) errors.notes = 'Notes are too long'
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({ error: 'Invalid reservation details', fields: errors })
@@ -374,8 +377,12 @@ app.post('/api/reservations', reservationLimiter, async (req, res) => {
   }
 
   try {
+    const content = await Content.findOne({ key: 'booking-config' }).lean()
+    const { lunchSlots, dinnerSlots } = normalizeBookingConfig(content?.data)
+    if (!lunchSlots.includes(data.time) && !dinnerSlots.includes(data.time)) {
+      return res.status(400).json({ error: 'Please choose an available booking time', fields: { time: 'Unavailable booking time' } })
+    }
     const reservation = await Reservation.create(data)
-    console.log(`🛎️ New reservation ${reservation._id}: ${data.name}, ${data.guests}, ${data.date} ${data.time}`)
     res.status(201).json({ success: true, id: reservation._id, message: 'Reservation received successfully.' })
   } catch (err) {
     console.error('Reservation save failed:', err.message)
@@ -383,18 +390,52 @@ app.post('/api/reservations', reservationLimiter, async (req, res) => {
   }
 })
 
-app.get('/api/reservations', requireAdmin, async (req, res) => {
+const reservationStatuses = ['pending', 'confirmed', 'cancelled']
+
+app.get('/api/reservations', protectMutation, async (req, res) => {
+  const paginated = req.query.page !== undefined
+  const requestedPage = Number(req.query.page ?? 1)
+  if (!Number.isSafeInteger(requestedPage) || requestedPage < 1 || requestedPage > 1000000) {
+    return res.status(400).json({ error: 'Invalid page' })
+  }
+  const pageSize = paginated ? 50 : 500
+  const status = str(req.query.status)
+  const query = str(req.query.q).slice(0, 120)
+  const filter = {}
+  if (reservationStatuses.includes(status)) filter.status = status
+  if (query) {
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    filter.$or = ['name', 'email', 'phone', 'date'].map((field) => ({ [field]: { $regex: escaped, $options: 'i' } }))
+  }
   try {
-    const reservations = await Reservation.find().sort({ createdAt: -1 }).limit(500).lean()
-    res.json(reservations)
-  } catch (err) {
+    const results = await Reservation.find(filter).sort({ createdAt: -1, _id: -1 })
+      .skip((requestedPage - 1) * pageSize).limit(pageSize + 1).lean()
+    const items = results.slice(0, pageSize)
+    res.json(paginated ? { items, hasMore: results.length > pageSize } : items)
+  } catch {
     res.status(500).json({ error: 'Failed to fetch reservations' })
+  }
+})
+
+app.patch('/api/reservations/:id', protectMutation, async (req, res) => {
+  const { id } = req.params
+  const { status } = req.body || {}
+  if (!/^[a-f0-9]{24}$/i.test(id) || !reservationStatuses.includes(status)) {
+    return res.status(400).json({ error: 'Invalid reservation or status' })
+  }
+  try {
+    const reservation = await Reservation.findByIdAndUpdate(id, { status }, { new: true, runValidators: true }).lean()
+    if (!reservation) return res.status(404).json({ error: 'Reservation not found' })
+    res.json(reservation)
+  } catch {
+    res.status(500).json({ error: 'Failed to update reservation' })
   }
 })
 
 
 // ── 1. MENU APIs (MongoDB with Instant Fallback & Deduplication) ──
 app.get('/api/menu', async (req, res) => {
+  if (!isDbConnected()) return res.status(503).json({ error: 'Content temporarily unavailable' })
   try {
     let categories = []
     let config = {
@@ -443,8 +484,7 @@ app.put('/api/menu', async (req, res) => {
   }
 
   try {
-    await MenuItem.deleteMany({})
-    await MenuItem.insertMany(items)
+    await replaceCollection(MenuItem, items)
     res.json({ success: true, count: items.length })
   } catch (err) {
     console.error('Menu bulk replace error:', err)
@@ -507,6 +547,7 @@ app.delete('/api/menu/item/:id', async (req, res) => {
 })
 
 app.get('/api/bento', async (req, res) => {
+  if (!isDbConnected()) return res.status(503).json({ error: 'Content temporarily unavailable' })
   try {
     if (isDbConnected()) {
       const slots = await BentoSlot.find().sort({ slot: 1 }).lean()
@@ -527,8 +568,7 @@ app.put('/api/bento', async (req, res) => {
   }
 
   try {
-    await BentoSlot.deleteMany({})
-    await BentoSlot.insertMany(req.body)
+    await replaceCollection(BentoSlot, req.body)
     res.json({ success: true, data: req.body })
   } catch (err) {
     console.error('Bento replace error:', err)
@@ -564,6 +604,7 @@ app.post('/api/bento/reset', async (req, res) => {
 })
 
 app.get('/api/gallery', async (req, res) => {
+  if (!isDbConnected()) return res.status(503).json({ error: 'Content temporarily unavailable' })
   try {
     let categories = []
     
@@ -593,8 +634,7 @@ app.put('/api/gallery', async (req, res) => {
   }
 
   try {
-    await GalleryItem.deleteMany({})
-    await GalleryItem.insertMany(items)
+    await replaceCollection(GalleryItem, items)
     res.json({ success: true, count: items.length })
   } catch (err) {
     console.error('Gallery replace error:', err)
@@ -682,7 +722,7 @@ app.post('/api/upload', requireAdmin, upload.single('photo'), async (req, res) =
 
   if (!gcsBucket) {
     // Delete local temp file immediately
-    try { if (fs.existsSync(localFilePath)) fs.unlinkSync(localFilePath); } catch (e) {}
+    try { if (fs.existsSync(localFilePath)) fs.unlinkSync(localFilePath); } catch { /* Temporary file cleanup is best effort. */ }
     return res.status(500).json({
       error: 'Google Cloud Storage is not configured. Local disk storage is disabled per policy.'
     })
@@ -699,7 +739,7 @@ app.post('/api/upload', requireAdmin, upload.single('photo'), async (req, res) =
     })
 
     // Immediately clean up local temp file
-    try { if (fs.existsSync(localFilePath)) fs.unlinkSync(localFilePath); } catch (e) {}
+    try { if (fs.existsSync(localFilePath)) fs.unlinkSync(localFilePath); } catch { /* Temporary file cleanup is best effort. */ }
 
     const publicPrefix = process.env.GCP_PUBLIC_URL_PREFIX || `https://storage.googleapis.com/${gcsBucketName}`
     const gcsUrl = `${publicPrefix.replace(/\/$/, '')}/${destination}`
@@ -714,7 +754,7 @@ app.post('/api/upload', requireAdmin, upload.single('photo'), async (req, res) =
     })
   } catch (gcsErr) {
     console.error('❌ GCS upload failed:', gcsErr.message)
-    try { if (fs.existsSync(localFilePath)) fs.unlinkSync(localFilePath); } catch (e) {}
+    try { if (fs.existsSync(localFilePath)) fs.unlinkSync(localFilePath); } catch { /* Temporary file cleanup is best effort. */ }
     return res.status(500).json({
       error: `Failed to upload to Google Cloud Storage (${gcsBucketName}): ${gcsErr.message}`
     })
@@ -768,7 +808,7 @@ app.get('/api/uploads', requireAdmin, async (req, res) => {
 
     list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     res.json(list)
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: 'Could not read uploads catalog' })
   }
 })

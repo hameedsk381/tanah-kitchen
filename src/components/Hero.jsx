@@ -3,15 +3,6 @@ import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 
-function BlobShape({ className, style }) {
-  return (
-    <div
-      className={`blob-animate absolute pointer-events-none ${className}`}
-      style={style}
-    />
-  )
-}
-
 export default function Hero() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({

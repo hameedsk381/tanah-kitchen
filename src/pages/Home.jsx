@@ -10,6 +10,7 @@ import {
   Clock,
   Check
 } from 'lucide-react'
+import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
 import SEO from '../components/SEO'
 import { useMenu } from '../context/MenuContext'
 import { useSiteContent } from '../context/SiteContentContext'
@@ -45,7 +46,7 @@ function NonVegMark() {
 }
 
 export default function Home() {
-  const { bentoItems } = useMenu()
+  const { bentoItems, contentErrors } = useMenu()
   const { bookingTimeSlots: timeSlots } = useSiteContent()
 
   useEffect(() => {
@@ -78,6 +79,7 @@ export default function Home() {
   const [form, setForm] = useState({
     name: '',
     email: '',
+    phone: '',
     date: '',
     time: '',
     guests: '',
@@ -94,7 +96,7 @@ export default function Home() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = bookingDateToday()
 
   const validate = () => {
     const errs = {}
@@ -104,7 +106,8 @@ export default function Home() {
     if (!EMAIL_PATTERN.test(form.email.trim())) {
       errs.email = 'Please enter a valid email address.'
     }
-    if (!form.date) {
+    if (!isBookingPhone(form.phone.trim())) errs.phone = 'Please enter a valid phone number.'
+    if (!isBookingDate(form.date)) {
       errs.date = 'Please select a date.'
     }
     if (!form.time) {
@@ -381,6 +384,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 text-left">
             
             {/* Bento Tile 1: Hero Large (Left 7 Cols) */}
+            {contentErrors.bento && <p role="status">Featured dishes are temporarily unavailable.</p>}
             {bentoItems[0] && (
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
@@ -1215,7 +1219,7 @@ export default function Home() {
                     Thank you, <span className="font-semibold text-[#5E332E]">{form.name}</span>. We have reserved your interest for a party of <span className="font-semibold text-[#5E332E]">{form.guests}</span> on <span className="font-semibold text-[#5E332E]">{form.date}</span>. Our experience curator will follow up via <span className="font-semibold text-[#5E332E]">{form.email}</span> shortly.
                   </p>
                   <button
-                    onClick={() => { setSubmitted(false); setForm({ name: '', email: '', date: '', time: '', guests: '', notes: '' }) }}
+                    onClick={() => { setSubmitted(false); setForm({ name: '', email: '', phone: '', date: '', time: '', guests: '', notes: '' }) }}
                     className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] text-xs font-semibold"
                   >
                     Submit Another Inquiry
@@ -1277,6 +1281,11 @@ export default function Home() {
                             {errors.email}
                           </span>
                         )}
+                      </div>
+                      <div className="space-y-2">
+                        <label htmlFor="home-booking-phone" className="block text-xs font-bold tracking-wider uppercase mb-1.5 text-[#5E332E]">Phone</label>
+                        <input id="home-booking-phone" type="tel" name="phone" autoComplete="tel" value={form.phone} onChange={handleChange} className="wp-form-input text-sm" maxLength={30} />
+                        {errors.phone && <span className="text-xs text-red-600">{errors.phone}</span>}
                       </div>
                     </div>
 

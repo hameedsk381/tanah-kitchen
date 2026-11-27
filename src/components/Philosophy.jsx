@@ -1,3 +1,4 @@
+import { DiamondDivider } from './illustrations'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useInView } from 'framer-motion'

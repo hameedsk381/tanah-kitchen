@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useInView } from 'framer-motion'
-import { Sprout, ShieldAlert } from 'lucide-react'
 
 export default function About() {
   const ref = useRef(null)

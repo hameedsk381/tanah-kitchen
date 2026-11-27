@@ -1,18 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { DEFAULT_BOOKING_CONFIG, normalizeBookingConfig } from '../../shared/booking.js'
 import defaultContact from '../data/contact.json'
 
 const SiteContentContext = createContext(null)
-
-const DEFAULT_BOOKING_CONFIG = {
-  lunchSlots: [
-    '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM',
-    '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM'
-  ],
-  dinnerSlots: [
-    '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM', '8:30 PM',
-    '9:00 PM', '9:30 PM', '10:00 PM', '10:30 PM', '11:00 PM'
-  ]
-}
 
 function normalizeContact(content) {
   const phoneNumbers = Array.isArray(content?.phoneNumbers) ? content.phoneNumbers : []
@@ -25,17 +15,6 @@ function normalizeContact(content) {
       ...defaultContact.timings,
       ...(content?.timings || {})
     }
-  }
-}
-
-function normalizeBookingConfig(content) {
-  return {
-    lunchSlots: Array.isArray(content?.lunchSlots) && content.lunchSlots.length
-      ? content.lunchSlots
-      : DEFAULT_BOOKING_CONFIG.lunchSlots,
-    dinnerSlots: Array.isArray(content?.dinnerSlots) && content.dinnerSlots.length
-      ? content.dinnerSlots
-      : DEFAULT_BOOKING_CONFIG.dinnerSlots
   }
 }
 

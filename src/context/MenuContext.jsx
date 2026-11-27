@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react'
 import { getAuthHeaders } from '../utils/apiAuth'
 
 const MenuContext = createContext(null)
@@ -13,81 +13,6 @@ const LEGACY_STORAGE_KEYS = [
   'tanah_kitchen_menu_master_v4',
   'tanah_kitchen_custom_bento_v2',
   'tanah_kitchen_custom_gallery_v2'
-]
-
-const DEFAULT_BENTO_ITEMS = [
-  {
-    id: 'bento-1',
-    slot: 1,
-    title: 'Claypot Mutton Biryani',
-    category: 'Wood-Fired Hearth',
-    price: 549,
-    tag: '★ BESTSELLER',
-    isVeg: false,
-    image: '/assets/Tanha Food/food-1.webp',
-    desc: 'Fragrant aged Basmati & farm-raised mutton slow-simmered in porous earthen clay with caramelized saffron embers.',
-    pairing: '🍸 Pairs with: Rooftop Smoked Old Fashioned'
-  },
-  {
-    id: 'bento-2',
-    slot: 2,
-    title: 'Wild Mushroom Risotto',
-    category: 'Continental Gastronomy',
-    price: 549,
-    tag: '★ SIGNATURE',
-    isVeg: true,
-    image: '/assets/Tanha Food/food-11.webp',
-    desc: 'Hand-foraged forest mushrooms, Italian arborio rice & white truffle oil.',
-    pairing: '🍷 Pairs with: Sula Dindori Viognier'
-  },
-  {
-    id: 'bento-3',
-    slot: 3,
-    title: 'Kodi Crisp',
-    category: 'Coastal Spice Bar',
-    price: 399,
-    tag: '✦ CHEF SPECIAL',
-    isVeg: false,
-    image: '/assets/Tanha Food/food-14.webp',
-    desc: 'Crispy chicken strips tossed in regional roasted podi & curry leaves.',
-    pairing: '🍹 Pairs with: Forest Herbal Mule'
-  },
-  {
-    id: 'bento-4',
-    slot: 4,
-    title: 'Dahi Kebabs',
-    category: 'Artisanal Starters',
-    price: 449,
-    tag: '★ VEG SPECIAL',
-    isVeg: true,
-    image: '/assets/Tanha Food/food-29.webp',
-    desc: 'Pan-seared spiced hung curd patties with green chilies & mint dip.',
-    pairing: '🍸 Pairs with: Basalt Stone Margarita'
-  },
-  {
-    id: 'bento-5',
-    slot: 5,
-    title: 'Mango Tres Leches',
-    category: 'Alphonso Mango',
-    price: 499,
-    tag: '★ DESSERT',
-    isVeg: true,
-    image: '/assets/Tanha Food/food-44.webp',
-    desc: 'Alphonso mango compote with airy sponge steeped in three rich milks.',
-    pairing: '☕ Pairs with: Araku Valley Cold Brew'
-  },
-  {
-    id: 'bento-6',
-    slot: 6,
-    title: 'Desi Tiramisu',
-    category: 'Araku Kaapi Infusion',
-    price: 549,
-    tag: '★ DESSERT',
-    isVeg: true,
-    image: '/assets/Tanha Food/food-45.webp',
-    desc: 'Single-origin Araku Valley filter coffee soaked sponge with saffron mascarpone.',
-    pairing: '☕ Pairs with: Single-Origin Espresso'
-  }
 ]
 
 function sanitizeMenuItems(items) {
@@ -136,6 +61,7 @@ function clearLegacyStorage() {
 }
 
 export function MenuProvider({ children }) {
+  const [contentErrors, setContentErrors] = useState({})
   const [isServerConnected, setIsServerConnected] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -146,45 +72,54 @@ export function MenuProvider({ children }) {
 
   const refreshFromServer = useCallback(async () => {
     setIsLoading(true)
-    let serverReachable = false
+    const errors = {}
 
     try {
       const [menuRes, bentoRes, galleryRes] = await Promise.allSettled([
         fetch('/api/menu'),
         fetch('/api/bento'),
         fetch('/api/gallery')
-      ])
+      ].map(async (request) => {
+        const response = await request
+        if (!response.ok) throw new Error('Content unavailable')
+        return response.json()
+      }))
 
-      if (menuRes.status === 'fulfilled' && menuRes.value.ok) {
-        const serverMenu = await menuRes.value.json()
+      if (menuRes.status === 'fulfilled') {
+        const serverMenu = menuRes.value
         setMenuData({
           categories: serverMenu.categories || [],
           items: sanitizeMenuItems(serverMenu.items),
           config: serverMenu.config || {}
         })
-        serverReachable = true
+
       }
 
-      if (bentoRes.status === 'fulfilled' && bentoRes.value.ok) {
-        const serverBento = await bentoRes.value.json()
+      if (bentoRes.status === 'fulfilled') {
+        const serverBento = bentoRes.value
         if (Array.isArray(serverBento)) {
           setBentoItems(serverBento)
-          serverReachable = true
+
         }
       }
 
-      if (galleryRes.status === 'fulfilled' && galleryRes.value.ok) {
-        const serverGallery = await galleryRes.value.json()
+      if (galleryRes.status === 'fulfilled') {
+        const serverGallery = galleryRes.value
         setGalleryData({
           categories: serverGallery.categories || [],
           items: Array.isArray(serverGallery.items) ? serverGallery.items : []
         })
-        serverReachable = true
+
       }
 
-      setIsServerConnected(serverReachable)
+      if (menuRes.status === 'rejected') errors.menu = true
+      if (bentoRes.status === 'rejected') errors.bento = true
+      if (galleryRes.status === 'rejected') errors.gallery = true
+      setContentErrors(errors)
+      setIsServerConnected(Object.keys(errors).length === 0)
     } catch (err) {
       console.warn('Server fetch warning:', err)
+      setContentErrors({ menu: true, bento: true, gallery: true })
       setIsServerConnected(false)
     } finally {
       setIsLoading(false)
@@ -193,17 +128,21 @@ export function MenuProvider({ children }) {
 
   useEffect(() => {
     clearLegacyStorage()
-    refreshFromServer()
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) refreshFromServer()
+    })
+    return () => { cancelled = true }
   }, [refreshFromServer])
 
   const [syncError, setSyncError] = useState(null)
 
-  const handleSyncError = (err) => {
+  const handleSyncError = useCallback((err) => {
     console.error('Server sync failed:', err)
     setSyncError(err.message || 'Server sync failed. Please check your connection and try again.')
     setIsServerConnected(false)
     refreshFromServer() // Revert optimistic update
-  }
+  }, [refreshFromServer])
 
   // Menu Methods with Server Sync
   const updateItem = useCallback((id, updatedFields) => {
@@ -214,20 +153,19 @@ export function MenuProvider({ children }) {
           item.id === id ? { ...item, ...updatedFields } : item
         )
       }
-      fetch(`/api/menu/item/${encodeURIComponent(id)}`, {
-        method: 'PUT',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(updatedFields)
-      })
-      .then(async res => {
-        await ensureOk(res, 'Failed to update dish')
-        setSyncError(null)
-      })
-      .catch(handleSyncError)
-
       return updated
     })
-  }, [])
+    fetch(`/api/menu/item/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(updatedFields)
+    })
+    .then(async res => {
+      await ensureOk(res, 'Failed to update dish')
+      setSyncError(null)
+    })
+    .catch(handleSyncError)
+  }, [handleSyncError])
 
   const addItem = useCallback((newItem) => {
     const itemWithId = {
@@ -239,20 +177,19 @@ export function MenuProvider({ children }) {
         ...prev,
         items: [itemWithId, ...prev.items]
       }
-      fetch('/api/menu/item', {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(itemWithId)
-      })
-      .then(async res => {
-        await ensureOk(res, 'Failed to add dish')
-        setSyncError(null)
-      })
-      .catch(handleSyncError)
-
       return updated
     })
-  }, [])
+    fetch('/api/menu/item', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(itemWithId)
+    })
+    .then(async res => {
+      await ensureOk(res, 'Failed to add dish')
+      setSyncError(null)
+    })
+    .catch(handleSyncError)
+  }, [handleSyncError])
 
   const deleteItem = useCallback((id) => {
     setMenuData((prev) => {
@@ -260,19 +197,18 @@ export function MenuProvider({ children }) {
         ...prev,
         items: prev.items.filter((item) => item.id !== id)
       }
-      fetch(`/api/menu/item/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        headers: getAuthHeaders({ json: false })
-      })
-      .then(async res => {
-        await ensureOk(res, 'Failed to delete dish')
-        setSyncError(null)
-      })
-      .catch(handleSyncError)
-
       return updated
     })
-  }, [])
+    fetch(`/api/menu/item/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders({ json: false })
+    })
+    .then(async res => {
+      await ensureOk(res, 'Failed to delete dish')
+      setSyncError(null)
+    })
+    .catch(handleSyncError)
+  }, [handleSyncError])
 
   // Bento Methods with Server Sync
   const updateBentoSlot = useCallback((slotIndex, updatedFields) => {
@@ -280,20 +216,19 @@ export function MenuProvider({ children }) {
       const updated = prev.map((item, idx) =>
         idx === slotIndex ? { ...item, ...updatedFields } : item
       )
-      fetch(`/api/bento/slot/${slotIndex}`, {
-        method: 'PUT',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(updatedFields)
-      })
-      .then(async res => {
-        await ensureOk(res, 'Failed to update Bento slot')
-        setSyncError(null)
-      })
-      .catch(handleSyncError)
-
       return updated
     })
-  }, [])
+    fetch(`/api/bento/slot/${slotIndex}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(updatedFields)
+    })
+    .then(async res => {
+      await ensureOk(res, 'Failed to update Bento slot')
+      setSyncError(null)
+    })
+    .catch(handleSyncError)
+  }, [handleSyncError])
 
   const resetBento = useCallback(async () => {
     try {
@@ -304,7 +239,7 @@ export function MenuProvider({ children }) {
     } catch (e) {
       handleSyncError(e)
     }
-  }, [refreshFromServer])
+  }, [refreshFromServer, handleSyncError])
 
   // Gallery Methods with Server Sync
   const addGalleryItem = useCallback((newItem) => {
@@ -317,20 +252,19 @@ export function MenuProvider({ children }) {
         ...prev,
         items: [itemWithId, ...prev.items]
       }
-      fetch('/api/gallery/item', {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(itemWithId)
-      })
-      .then(async res => {
-        await ensureOk(res, 'Failed to add gallery photo')
-        setSyncError(null)
-      })
-      .catch(handleSyncError)
-
       return updated
     })
-  }, [])
+    fetch('/api/gallery/item', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(itemWithId)
+    })
+    .then(async res => {
+      await ensureOk(res, 'Failed to add gallery photo')
+      setSyncError(null)
+    })
+    .catch(handleSyncError)
+  }, [handleSyncError])
 
   const updateGalleryItem = useCallback((id, updatedFields) => {
     setGalleryData((prev) => {
@@ -340,20 +274,19 @@ export function MenuProvider({ children }) {
           item.id === id ? { ...item, ...updatedFields } : item
         )
       }
-      fetch(`/api/gallery/item/${encodeURIComponent(id)}`, {
-        method: 'PUT',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(updatedFields)
-      })
-      .then(async res => {
-        await ensureOk(res, 'Failed to update gallery photo')
-        setSyncError(null)
-      })
-      .catch(handleSyncError)
-
       return updated
     })
-  }, [])
+    fetch(`/api/gallery/item/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(updatedFields)
+    })
+    .then(async res => {
+      await ensureOk(res, 'Failed to update gallery photo')
+      setSyncError(null)
+    })
+    .catch(handleSyncError)
+  }, [handleSyncError])
 
   const deleteGalleryItem = useCallback((id) => {
     setGalleryData((prev) => {
@@ -361,19 +294,18 @@ export function MenuProvider({ children }) {
         ...prev,
         items: prev.items.filter((item) => item.id !== id)
       }
-      fetch(`/api/gallery/item/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        headers: getAuthHeaders({ json: false })
-      })
-      .then(async res => {
-        await ensureOk(res, 'Failed to delete gallery photo')
-        setSyncError(null)
-      })
-      .catch(handleSyncError)
-
       return updated
     })
-  }, [])
+    fetch(`/api/gallery/item/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders({ json: false })
+    })
+    .then(async res => {
+      await ensureOk(res, 'Failed to delete gallery photo')
+      setSyncError(null)
+    })
+    .catch(handleSyncError)
+  }, [handleSyncError])
 
   const updateGalleryItemCategory = useCallback((id, newCategory) => {
     updateGalleryItem(id, { category: newCategory })
@@ -388,11 +320,12 @@ export function MenuProvider({ children }) {
     } catch (e) {
       handleSyncError(e)
     }
-  }, [refreshFromServer])
+  }, [refreshFromServer, handleSyncError])
 
   const contextValue = useMemo(
     () => ({
       isServerConnected,
+      contentErrors,
       isLoading,
       syncError,
       refreshFromServer,
@@ -421,6 +354,7 @@ export function MenuProvider({ children }) {
     }),
     [
       isServerConnected,
+      contentErrors,
       isLoading,
       syncError,
       refreshFromServer,
@@ -448,6 +382,7 @@ export function MenuProvider({ children }) {
   return <MenuContext.Provider value={contextValue}>{children}</MenuContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useMenu() {
   const context = useContext(MenuContext)
   if (!context) {

@@ -1,18 +1,18 @@
 import { useRef, useState } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { Clock, Users, CheckCircle } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { CheckCircle } from 'lucide-react'
+import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
 import { useSiteContent } from '../context/SiteContentContext'
 
 const guestOptions = ['1 Guest', '2 Guests', '3 Guests', '4 Guests', '5 Guests', '6+ Guests']
 
-const NAME_PATTERN = /^[a-zA-Z\s'\-]{2,80}$/
-const EMAIL_PATTERN = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/
+const NAME_PATTERN = /^[a-zA-Z\s'-]{2,80}$/
+const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
 export default function Reservation() {
   const { bookingTimeSlots } = useSiteContent()
   const timeSlots = bookingTimeSlots.map(({ slot }) => slot)
   const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
@@ -20,13 +20,14 @@ export default function Reservation() {
   const [form, setForm] = useState({
     name: '',
     email: '',
+    phone: '',
     date: '',
     time: '',
     guests: '',
     notes: '',
   })
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = bookingDateToday()
 
   const validate = () => {
     const errs = {}
@@ -36,7 +37,8 @@ export default function Reservation() {
     if (!EMAIL_PATTERN.test(form.email.trim())) {
       errs.email = 'Please enter a valid email address.'
     }
-    if (!form.date) {
+    if (!isBookingPhone(form.phone.trim())) errs.phone = 'Enter a valid phone number.'
+    if (!isBookingDate(form.date)) {
       errs.date = 'Please select a date.'
     }
     if (!form.time) {
@@ -234,6 +236,11 @@ export default function Reservation() {
                         {errors.email}
                       </span>
                     )}
+                  </div>
+                  <div>
+                    <label htmlFor="reservation-phone" className="block text-sm font-medium">Phone</label>
+                    <input id="reservation-phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={handleChange} className="w-full rounded border px-3 py-2" />
+                    {errors.phone && <span className="text-sm text-red-600">{errors.phone}</span>}
                   </div>
                 </div>
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence, useInView } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const dishes = [
   {
@@ -34,7 +34,6 @@ const dishes = [
 
 export default function SignatureDishes() {
   const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
   const [activeIdx, setActiveIdx] = useState(0)
 
   return (

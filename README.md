@@ -12,7 +12,7 @@ Full-stack restaurant website and content studio for Tanah Kitchen & Bar in Gach
 
 ## Local development
 
-Requirements: Node.js 20+ and MongoDB.
+Requirements: Node.js 22+ and MongoDB. Bulk content replacements and resets require a MongoDB replica set or sharded cluster so edits can commit atomically. A standalone local MongoDB instance supports browsing and individual edits.
 
 ```bash
 npm ci

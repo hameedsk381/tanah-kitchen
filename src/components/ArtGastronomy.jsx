@@ -5,7 +5,7 @@ import aboutData from '../data/about.json'
 export default function ArtGastronomy() {
   const containerRef = useRef(null)
   const isInView = useInView(containerRef, { once: true, margin: '-100px' })
-  const { quoteSection, philosophy } = aboutData
+  const { quoteSection } = aboutData
 
   return (
     <section

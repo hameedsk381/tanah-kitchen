@@ -1,13 +1,12 @@
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Check, Clock, ShieldAlert, Sparkles, ChevronDown, Phone, Mail, MapPin, Wine, Beer, Coffee, Utensils } from 'lucide-react'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { Clock, ShieldAlert, Phone, Mail, Beer, Coffee, Utensils } from 'lucide-react'
 import { corporatePackagesData } from '../data/corporatePackages'
 import { Link } from 'react-router-dom'
 
 export default function CorporatePackagesSection() {
   const [activeTab, setActiveTab] = useState('packages') // 'packages' | 'comparison' | 'pool' | 'terms'
   const [selectedPoolCategory, setSelectedPoolCategory] = useState('vegStarters')
-  const [openTermSection, setOpenTermSection] = useState(true)
 
   const { packages, comparisonTable, menuPool, terms, contact } = corporatePackagesData
 

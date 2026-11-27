@@ -1,7 +1,6 @@
 import { useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { motion, useInView } from 'framer-motion'
-import { Calendar, Trophy, Music, Tv } from 'lucide-react'
+import { Calendar, Music, Tv } from 'lucide-react'
 
 const events = [
   {
@@ -72,7 +71,7 @@ export default function LiveSportsEvents() {
 
             {/* List of Events */}
             <div className="space-y-6">
-              {events.map((ev, idx) => {
+              {events.map((ev) => {
                 const Icon = ev.icon
                 return (
                   <div 

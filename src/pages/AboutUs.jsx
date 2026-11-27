@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
-import { LogoOwl } from '../components/illustrations'
 import SEO from '../components/SEO'
 
 // The Four Core Pillars from official Brand Story document

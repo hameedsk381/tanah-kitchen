@@ -3,7 +3,6 @@ import bcrypt from 'bcryptjs'
 import { MenuItem } from './models/MenuItem.js'
 import { BentoSlot } from './models/BentoSlot.js'
 import { GalleryItem } from './models/GalleryItem.js'
-import { Content } from './models/Content.js'
 import { AdminUser } from './models/AdminUser.js'
 import { getAdminConfig } from './config/admin.js'
 import { seedDefaults } from './lib/seed.js'
@@ -14,7 +13,7 @@ export async function connectDB() {
   const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/tanah_kitchen'
 
   try {
-    console.log(`Connecting to MongoDB at: ${mongoUri.replace(/:([^:@]{4})[^:@]*@/, ':****@')}`)
+    console.log('Connecting to MongoDB')
     await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 5000
     })
@@ -25,7 +24,7 @@ export async function connectDB() {
     await autoSeedDatabase()
   } catch (err) {
     isConnected = false
-    console.error('❌ MongoDB connection error:', err.message)
+    console.error('❌ MongoDB connection error:', err.name)
   }
 }
 

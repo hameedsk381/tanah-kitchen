@@ -1,3 +1,4 @@
+import { replaceCollection } from './replaceCollection.js'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -71,8 +72,7 @@ export async function resetBentoDefaults({ dir = DEFAULT_SEED_DIR } = {}) {
     throw new Error('Bento seed data is missing or empty')
   }
 
-  await BentoSlot.deleteMany({})
-  await BentoSlot.insertMany(items)
+  await replaceCollection(BentoSlot, items)
   return items
 }
 
@@ -86,12 +86,10 @@ export async function resetGalleryDefaults({ dir = DEFAULT_SEED_DIR } = {}) {
     spanClass ? { ...rest, span: spanClass } : rest
   ))
 
-  await GalleryItem.deleteMany({})
-  await GalleryItem.insertMany(items)
-  await Content.findOneAndUpdate(
+  await replaceCollection(GalleryItem, items, (session) => Content.findOneAndUpdate(
     { key: 'gallery-categories' },
     { data: { categories: gallery.categories || [] }, updatedAt: new Date() },
-    { upsert: true }
-  )
+    { upsert: true, session }
+  ))
   return { categories: gallery.categories || [], items }
 }

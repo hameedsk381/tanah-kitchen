@@ -120,7 +120,6 @@ async function extractAndProcess() {
 
     const w = info.width;
     const h = info.height;
-    const channels = info.channels; // 4 (RGBA)
 
     // Find background color from corners
     const cornerSamples = [

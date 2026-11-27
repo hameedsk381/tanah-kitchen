@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search } from 'lucide-react'
 import { useMenu } from '../context/MenuContext'
-import { LogoOwl } from '../components/illustrations'
 import SEO from '../components/SEO'
 import { liquidLibraryData } from '../data/barMenuData'
 import { getCdnUrl } from '../utils/cdn'
@@ -17,11 +16,11 @@ const LIQUID_SECTIONS = liquidLibraryData
 
 function isNonVeg(item) {
   if (!item) return false
+  if (typeof item.isVeg === 'boolean') return !item.isVeg
+  if (typeof item.nonVeg === 'boolean') return item.nonVeg
   const cat = (item.category || '').toLowerCase()
   if (cat.includes('non-veg') || cat === 'seafood' || cat === 'wings') return true
   if (cat.includes('veg starter') || cat === 'salads' || cat === 'indian breads' || cat === 'desserts') return false
-  if (typeof item.isVeg === 'boolean') return !item.isVeg
-  if (typeof item.nonVeg === 'boolean') return item.nonVeg
   const name = (item.name || '').toLowerCase()
   const desc = (item.desc || '').toLowerCase()
   const nonVegKeywords = [
@@ -77,19 +76,13 @@ function NonVegMark() {
 }
 
 export default function Menu() {
-  const { items: contextItems, refreshFromServer, menuConfig = {} } = useMenu()
+  const { items: contextItems, contentErrors, isLoading, menuConfig = {} } = useMenu()
   const [menuType, setMenuType] = useState('food') // 'food' or 'liquid'
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [dietaryFilter, setDietaryFilter] = useState('all') // 'all', 'veg', 'non-veg', 'special'
   const [searchQuery, setSearchQuery] = useState('')
-  const [filteredItems, setFilteredItems] = useState([])
   const [hoveredItem, setHoveredItem] = useState(null)
 
-  useEffect(() => {
-    if (refreshFromServer) {
-      refreshFromServer()
-    }
-  }, [refreshFromServer])
 
   // Dynamic Category & Dietary Counts
   const categoryCounts = useMemo(() => {
@@ -150,46 +143,16 @@ export default function Menu() {
     window.scrollTo(0, 0)
   }, [menuType])
 
-  // Filter food based on selected tab and search query
-  const filteredItemsComputed = useMemo(() => {
-    if (menuType !== 'food') return []
-    let filtered = contextItems || []
-    
-    // Admin / Database mapped categories
-    if (selectedCategory !== 'All') {
-      filtered = filtered.filter(item => getMappedCategory(item) === selectedCategory)
-    }
-    
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase()
-      filtered = filtered.filter(
-        item => 
-          (item.name || '').toLowerCase().includes(q) || 
-          (item.desc || '').toLowerCase().includes(q)
-      )
-    }
-    return filtered
-  }, [menuType, selectedCategory, searchQuery, contextItems])
-
-  // Extract dynamically generated food categories from Admin / Database
-  const foodCategories = useMemo(() => {
-    const raw = contextItems || []
-    const cats = new Set(raw.map(item => getMappedCategory(item)))
-    return ['All', ...Array.from(cats)].sort()
-  }, [contextItems])
-
-  // Randomize trending items purely from contextItems
+  const [featuredOffset] = useState(() => Math.random())
   const trendingItems = useMemo(() => {
     if (menuType !== 'food') return []
-    const raw = contextItems || []
-    const specials = raw.filter(isChefSpecial)
-    if (specials.length >= 3) {
-      return [...specials].sort(() => 0.5 - Math.random()).slice(0, 3)
-    }
-    return [...raw].sort(() => 0.5 - Math.random()).slice(0, 3)
-  }, [menuType, contextItems])
+    const specials = contextItems.filter(isChefSpecial)
+    const pool = specials.length >= 3 ? specials : contextItems
+    const start = Math.floor(featuredOffset * pool.length)
+    return [...pool.slice(start), ...pool.slice(0, start)].slice(0, 3)
+  }, [menuType, contextItems, featuredOffset])
 
-  useEffect(() => {
+  const filteredItems = useMemo(() => {
     const rawItems = contextItems || []
     
     // Deduplicate by name and ID
@@ -235,7 +198,7 @@ export default function Menu() {
       )
     }
 
-    setFilteredItems(result)
+    return result
   }, [selectedCategory, dietaryFilter, searchQuery, contextItems])
 
   const activeShowcaseItem = hoveredItem || filteredItems[0] 
@@ -550,7 +513,7 @@ export default function Menu() {
                     className="text-center py-16 rounded-2xl border border-[#5E332E]/15 bg-white p-8"
                   >
                     <p className="font-display text-xl font-bold text-[#5E332E]">
-                      No items match your search.
+                      {contentErrors.menu ? 'The food menu is temporarily unavailable.' : isLoading ? 'Loading menu…' : 'No items match your search.'}
                     </p>
                     <button
                       onClick={() => { setSelectedCategory('All'); setDietaryFilter('all'); setSearchQuery(''); }}

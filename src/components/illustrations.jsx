@@ -1,4 +1,3 @@
-import React from 'react'
 import { getCdnUrl } from '../utils/cdn'
 
 const GCS_LOGO_BASE = getCdnUrl('/assets/logos');
@@ -29,7 +28,7 @@ export const LogoTeluguHorizontal = ({ className = "h-12 w-auto", alt = "Tanah T
 )
 
 // Default / Backward compatibility alias
-export const LogoOwl = ({ className = "h-14 w-auto", color = "currentColor" }) => (
+export const LogoOwl = ({ className = "h-14 w-auto" }) => (
   <img src={`${GCS_LOGO_BASE}/logo-primary-horizontal-light.png`} alt="Tanah Kitchen & Bar" className={`object-contain ${className}`} />
 )
 

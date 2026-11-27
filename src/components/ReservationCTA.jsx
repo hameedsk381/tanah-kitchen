@@ -1,12 +1,10 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useInView } from 'framer-motion'
-import aboutData from '../data/about.json'
 
 export default function ReservationCTA() {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-100px' })
-  const { quoteSection } = aboutData
 
   return (
     <section

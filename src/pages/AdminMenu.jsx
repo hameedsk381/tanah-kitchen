@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
@@ -7,9 +7,6 @@ import {
   Edit3,
   Trash2,
   Image as ImageIcon,
-  Download,
-  Copy,
-  RotateCcw,
   Check,
   X,
   Sparkles,
@@ -19,10 +16,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Sliders,
   Flame,
-  Wine,
-  Save,
   Upload,
   UploadCloud,
   FolderPlus,
@@ -32,9 +26,6 @@ import {
   KeyRound,
   Eye,
   EyeOff,
-  ShieldCheck,
-  Camera,
-  FolderOpen,
   CalendarCheck
 } from 'lucide-react'
 import AdminReservations from '../components/AdminReservations'
@@ -42,7 +33,6 @@ import { useMenu } from '../context/MenuContext'
 import { getCdnUrl } from '../utils/cdn'
 import { getAuthHeaders } from '../utils/apiAuth'
 import SEO from '../components/SEO'
-import { LogoOwl } from '../components/illustrations'
 
 // Catalog of 54 pure DSLR food photos
 const ALL_FOOD_IMAGES = Array.from({ length: 54 }, (_, i) => ({
@@ -82,7 +72,6 @@ function NonVegMark() {
 export default function AdminMenu() {
   const {
     items,
-    categories,
     updateItem,
     addItem,
     deleteItem,
@@ -112,7 +101,7 @@ export default function AdminMenu() {
     try {
       const u = localStorage.getItem('tanah_admin_user') || sessionStorage.getItem('tanah_admin_user')
       return u ? JSON.parse(u) : null
-    } catch (e) {
+    } catch {
       return null
     }
   })
@@ -138,18 +127,16 @@ export default function AdminMenu() {
   const [galleryFilter, setGalleryFilter] = useState('All')
   const [gallerySearch, setGallerySearch] = useState('')
   const [galleryPage, setGalleryPage] = useState(1)
-  const [editingGalleryItem, setEditingGalleryItem] = useState(null)
   const [galleryDraft, setGalleryDraft] = useState(null)
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false)
   const [isAddGallery, setIsAddGallery] = useState(false)
-  const [deleteGalleryConfirmId, setDeleteGalleryConfirmId] = useState(null)
 
   // Custom Uploaded Photos
   const [customUploads, setCustomUploads] = useState(() => {
     try {
       const saved = localStorage.getItem('tanah_custom_uploads_v1')
       if (saved) return JSON.parse(saved)
-    } catch (e) {}
+    } catch { /* Storage can be unavailable. */ }
     return []
   })
 
@@ -161,6 +148,7 @@ export default function AdminMenu() {
   const [imageSearchQuery, setImageSearchQuery] = useState('')
   const [photoPage, setPhotoPage] = useState(1)
   const [toastMessage, setToastMessage] = useState('')
+  const visibleToast = syncError || toastMessage
   const [storageInfo, setStorageInfo] = useState({ engine: 'local', provider: 'Local Disk' })
 
   useEffect(() => {
@@ -172,11 +160,6 @@ export default function AdminMenu() {
       .catch(() => {})
   }, [])
 
-  useEffect(() => {
-    if (syncError) {
-      showToast(`❌ ${syncError}`)
-    }
-  }, [syncError])
 
   useEffect(() => {
     if (!authToken) return
@@ -221,13 +204,12 @@ export default function AdminMenu() {
           setCustomUploads(formatted)
           try {
             localStorage.setItem('tanah_custom_uploads_v1', JSON.stringify(formatted))
-          } catch(e) {}
+          } catch { /* Storage can be unavailable. */ }
         }
       })
       .catch(() => {})
   }, [authToken, isPhotoPickerOpen])
 
-  const fileInputRef = useRef(null)
 
   const showToast = (msg) => {
     setToastMessage(msg)
@@ -259,7 +241,7 @@ export default function AdminMenu() {
       } else {
         setLoginError(data.error || 'Invalid admin credentials')
       }
-    } catch (err) {
+    } catch {
       setLoginError('Authentication failed. Please verify credentials and server connection.')
     } finally {
       setIsLoggingIn(false)
@@ -323,7 +305,7 @@ export default function AdminMenu() {
           setCustomUploads(updatedUploads)
           try {
             localStorage.setItem('tanah_custom_uploads_v1', JSON.stringify(updatedUploads))
-          } catch (e) {}
+          } catch { /* Storage can be unavailable. */ }
 
           if (photoPickerTarget === 'bento' && bentoDraft) {
             setBentoDraft({ ...bentoDraft, image: data.url })
@@ -566,7 +548,7 @@ export default function AdminMenu() {
 
       {/* Toast Notification */}
       <AnimatePresence>
-        {toastMessage && (
+        {visibleToast && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -574,7 +556,7 @@ export default function AdminMenu() {
             className="fixed top-24 right-6 z-50 bg-[#5E332E] text-[#E5E2DC] px-5 py-3 rounded-2xl shadow-2xl border border-[#E5E2DC]/30 text-xs font-bold flex items-center gap-2"
           >
             <Sparkles className="w-4 h-4" />
-            <span>{toastMessage}</span>
+            <span>{visibleToast}</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -2213,30 +2195,33 @@ function DynamicJsonForm({ data, onChange }) {
 function CmsEditor() {
   const [keys] = useState(['contact', 'booking-config', 'menu-categories', 'gallery-categories', 'menu-config'])
   const [selectedKey, setSelectedKey] = useState('contact')
-  const [dataStr, setDataStr] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
+  const [draft, setDraft] = useState({ key: null, text: '' })
+  const isLoading = draft.key !== selectedKey
+  const dataStr = isLoading ? '' : draft.text
+  const setDataStr = (text) => setDraft({ key: selectedKey, text })
   const [saveStatus, setSaveStatus] = useState('')
   const [viewMode, setViewMode] = useState('form') // 'form' or 'code'
 
   useEffect(() => {
-    setIsLoading(true)
-    fetch(`/api/content/${selectedKey}`)
-      .then(r => r.json())
-      .then(d => {
-        if (!d || Object.keys(d).length === 0) {
-          setDataStr(JSON.stringify(DEFAULT_CMS_TEMPLATES[selectedKey] || {}, null, 2))
-        } else {
-          setDataStr(JSON.stringify(d, null, 2))
-        }
-        setIsLoading(false)
+    const controller = new AbortController()
+    fetch(`/api/content/${selectedKey}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load content')
+        return res.json()
       })
-      .catch(err => {
-        console.error(err)
-        setIsLoading(false)
+      .then((data) => {
+        if (controller.signal.aborted) return
+        const content = Object.keys(data || {}).length ? data : DEFAULT_CMS_TEMPLATES[selectedKey]
+        setDraft({ key: selectedKey, text: JSON.stringify(content || {}, null, 2) })
       })
+      .catch((error) => {
+        if (!controller.signal.aborted) setSaveStatus(error.message)
+      })
+    return () => controller.abort()
   }, [selectedKey])
 
   const handleSave = async () => {
+    if (isLoading) return
     try {
       setSaveStatus('Saving...')
       let parsed = {}
@@ -2263,7 +2248,7 @@ function CmsEditor() {
   let parseError = false
   try {
     parsedData = JSON.parse(dataStr || '{}')
-  } catch (e) {
+  } catch {
     parseError = true
   }
 
@@ -2280,7 +2265,12 @@ function CmsEditor() {
           {keys.map(k => (
             <button
               key={k}
-              onClick={() => setSelectedKey(k)}
+              onClick={() => {
+                if (k === selectedKey) return
+                setDraft({ key: null, text: '' })
+                setSaveStatus('')
+                setSelectedKey(k)
+              }}
               className={`w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition-all ${selectedKey === k ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'hover:bg-[#5E332E]/10 text-[#5E332E]'}`}
             >
               {k}

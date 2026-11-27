@@ -5,22 +5,17 @@ import SEO from '../components/SEO'
 import { useMenu } from '../context/MenuContext'
 
 export default function Gallery() {
-  const { galleryItems, galleryCategories } = useMenu()
+  const { galleryItems, contentErrors } = useMenu()
   const [selectedCategory, setSelectedCategory] = useState('All')
-  const [filteredItems, setFilteredItems] = useState([])
   const [lightbox, setLightbox] = useState(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
 
-  useEffect(() => {
-    if (selectedCategory === 'All') {
-      setFilteredItems(galleryItems)
-    } else {
-      setFilteredItems(galleryItems.filter(item => item.category.toLowerCase() === selectedCategory.toLowerCase()))
-    }
-  }, [selectedCategory, galleryItems])
+  const filteredItems = selectedCategory === 'All'
+    ? galleryItems
+    : galleryItems.filter((item) => item.category.toLowerCase() === selectedCategory.toLowerCase())
 
   return (
     <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
@@ -56,6 +51,7 @@ export default function Gallery() {
 
       {/* ── 2. Main Gallery Grid ── */}
       <section className="wp-section bg-[#FAF8F5]">
+        {contentErrors.gallery && <p role="status" className="text-center">The gallery is temporarily unavailable.</p>}
         <div className="wp-container space-y-10">
 
           {/* Categories Tab (Filter Pills: All | Rooftop & Vibe | Culinary Delights | Cocktails & Brews) */}

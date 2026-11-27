@@ -1,4 +1,3 @@
-import React from 'react'
 
 // All decorative mascot SVGs disabled per brand guidelines (only authentic logo is used)
 export const BirdSingleMalt = () => null

@@ -1,6 +1,7 @@
 export const menuCategories = ['All', 'Desserts'];
 
 export const menuItems = [
+  {
     id: 'ds1',
     category: 'Desserts',
     name: 'Saffron Rabri Terracotta Bowl',

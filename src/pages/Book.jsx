@@ -1,13 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { CheckCircle, Calendar, Clock, Users, Phone, Mail, MapPin, Sparkles, ChevronRight, ChevronDown, Check, ShieldCheck } from 'lucide-react'
+import { CheckCircle, Clock, ChevronDown, Check, ShieldCheck } from 'lucide-react'
+import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
 import SEO from '../components/SEO'
 import CorporatePackagesSection from '../components/CorporatePackagesSection'
 import { useSiteContent } from '../context/SiteContentContext'
-
-const partySizes = [
-  '1 Guest', '2 Guests', '3 Guests', '4 Guests', '5-6 Guests', '7-10 Guests', '10+ Guests (Corporate)'
-]
 
 export default function Book() {
   const { bookingTimeSlots: timeSlots } = useSiteContent()
@@ -53,8 +50,8 @@ export default function Book() {
     const errs = {}
     if (!form.name.trim()) errs.name = 'Please enter your full name.'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Please enter a valid email address.'
-    if (!form.phone.trim() || form.phone.trim().length < 8) errs.phone = 'Please enter a valid phone number.'
-    if (!form.date) errs.date = 'Please choose a date.'
+    if (!isBookingPhone(form.phone.trim())) errs.phone = 'Please enter a valid phone number.'
+    if (!isBookingDate(form.date)) errs.date = 'Please choose a date.'
     if (!form.time) errs.time = 'Please select a preferred time.'
     if (!form.guests) errs.guests = 'Please select party size.'
     return errs
@@ -361,6 +358,7 @@ export default function Book() {
                       </label>
                       <input
                         type="date"
+                        min={bookingDateToday()}
                         name="date"
                         value={form.date}
                         onChange={handleChange}
