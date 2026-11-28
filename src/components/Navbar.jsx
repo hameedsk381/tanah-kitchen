@@ -88,6 +88,8 @@ export default function Navbar() {
               <img
                 src={getCdnUrl('/assets/logos/logo-primary-horizontal-light.png')}
                 alt="Tanah Kitchen & Bar"
+                width={241}
+                height={66}
                 fetchPriority="high"
                 loading="eager"
                 decoding="async"

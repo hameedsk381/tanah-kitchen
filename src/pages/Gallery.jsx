@@ -3,6 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useMenu } from '../context/MenuContext'
 
+function photoAlt(item) {
+  const base = item.alt || item.title || 'Photo'
+  return /tanah/i.test(base) ? base : `${base} at Tanah Kitchen & Bar, Gachibowli`
+}
+
 export default function Gallery() {
   const { galleryItems, contentErrors } = useMenu()
   const [selectedCategory, setSelectedCategory] = useState('All')
@@ -78,7 +83,7 @@ export default function Gallery() {
                 >
                   <img
                     src={item.src || item.image}
-                    alt={item.alt || item.title || item.id}
+                    alt={photoAlt(item)}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-95 group-hover:brightness-90 contrast-[1.02]"
@@ -120,7 +125,7 @@ export default function Gallery() {
               <div className="relative aspect-[4/3] w-full max-h-[75vh]">
                 <img
                   src={lightbox.src || lightbox.image}
-                  alt={lightbox.alt || lightbox.title || lightbox.id}
+                  alt={photoAlt(lightbox)}
                   className="w-full h-full object-contain"
                 />
               </div>

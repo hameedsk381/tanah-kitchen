@@ -1,7 +1,7 @@
 import express from 'express'
 import path from 'node:path'
 import { readFile } from 'node:fs/promises'
-import { ADMIN_PATHS, LEGACY_HOSTS, MENU_PLACEHOLDER, normalizePagePath, PUBLIC_PAGES, SITE_ORIGIN } from '../../shared/siteSeo.js'
+import { ADMIN_PATHS, LEGACY_HOSTS, MENU_PLACEHOLDER, MENU_SCHEMA_PLACEHOLDER, normalizePagePath, PUBLIC_PAGES, SITE_ORIGIN } from '../../shared/siteSeo.js'
 
 const isRetrieval = (req) => req.method === 'GET' || req.method === 'HEAD'
 const isBackendPath = (pathname) => /^\/(api|uploads)(\/|$)/i.test(pathname)
@@ -16,7 +16,7 @@ export function redirectLegacyHostname(req, res, next) {
   return res.redirect(308, SITE_ORIGIN + pathname + requestQuery(req))
 }
 
-export function websiteRoutes(distDir, staticOptions, { renderMenuSummary } = {}) {
+export function websiteRoutes(distDir, staticOptions, { renderMenuFallback } = {}) {
   const router = express.Router()
 
   router.use((req, res, next) => {
@@ -40,7 +40,7 @@ export function websiteRoutes(distDir, staticOptions, { renderMenuSummary } = {}
     if (!isPublicPage && !isAdminPage) return next()
 
     const file = pathname === '/' ? 'index.html' : path.join('_pages', isAdminPage ? 'admin.html' : pathname.slice(1) + '.html')
-    if (pathname === '/menu' && renderMenuSummary) {
+    if (pathname === '/menu' && renderMenuFallback) {
       return sendMenuPage(path.join(distDir, file), res, next)
     }
     return res.sendFile(path.join(distDir, file), { cacheControl: false, headers: { 'Cache-Control': 'no-cache' } })
@@ -50,13 +50,16 @@ export function websiteRoutes(distDir, staticOptions, { renderMenuSummary } = {}
   async function sendMenuPage(filePath, res, next) {
     try {
       const html = await readFile(filePath, 'utf8')
-      let menuHtml = ''
+      let fallback = { summary: '', schema: '' }
       try {
-        menuHtml = await renderMenuSummary()
+        fallback = await renderMenuFallback()
       } catch (err) {
         console.error('Menu summary render failed:', err.message)
       }
-      res.set('Cache-Control', 'no-cache').type('html').send(html.replace(MENU_PLACEHOLDER, () => menuHtml))
+      const page = html
+        .replace(MENU_PLACEHOLDER, () => fallback.summary)
+        .replace(MENU_SCHEMA_PLACEHOLDER, () => fallback.schema)
+      res.set('Cache-Control', 'no-cache').type('html').send(page)
     } catch (err) {
       next(err)
     }

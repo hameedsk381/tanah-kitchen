@@ -53,12 +53,50 @@ export const PAGE_ALIASES = { '/privacy': '/privacy-policy', '/terms': '/terms-a
 export const ADMIN_PATHS = ['/admin', '/admin/menu', '/menu-manager']
 
 export const MENU_PLACEHOLDER = '<!-- menu-items -->'
+export const MENU_SCHEMA_PLACEHOLDER = '<!-- menu-schema -->'
 
 export const BUSINESS = {
   address: '5th Floor, Vaishnavi Splendora, opp Meenakshi Bamboos, beside AIG Hospital, Gachibowli, Hyderabad, Telangana 500032',
   phoneDisplay: '+91 89777 30291',
   phoneHref: 'tel:+918977730291',
   hours: ['Sunday – Thursday: 12:00 PM – 11:00 PM', 'Friday & Saturday: 12:00 PM – 12:00 AM']
+}
+
+export const CONTACT_FAQ = [
+  {
+    question: 'What are the opening hours of Tanah Kitchen & Bar?',
+    answer: 'Sunday to Thursday from 12:00 PM to 11:00 PM, and Friday and Saturday from 12:00 PM to 12:00 AM.'
+  },
+  {
+    question: 'Where is Tanah Kitchen & Bar?',
+    answer: 'On the 5th floor of Vaishnavi Splendora, opposite Meenakshi Bamboos and beside AIG Hospital, in Gachibowli, Hyderabad.'
+  },
+  {
+    question: 'Is there parking?',
+    answer: 'Yes, valet parking is available.'
+  },
+  {
+    question: 'Can I sit on the rooftop?',
+    answer: 'Yes. When you book, you can ask for rooftop open-air seating, indoor dining, or the first available table.'
+  },
+  {
+    question: 'How do I reserve a table?',
+    answer: 'Book online at tanahkitchenandbar.com/book or call +91 89777 30291.'
+  },
+  {
+    question: 'Do you host corporate events and private parties?',
+    answer: 'Yes. Tanah hosts private and corporate dining for groups of 10 to 200 guests. Call +91 89777 30291 or use the booking page to enquire.'
+  }
+]
+
+const FAQ_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: CONTACT_FAQ.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer }
+  }))
 }
 
 const RESTAURANT_SCHEMA = {
@@ -104,6 +142,8 @@ const RESTAURANT_SCHEMA = {
   acceptsReservations: SITE_ORIGIN + '/book'
 }
 
+const PAGE_SCHEMA = { '/': RESTAURANT_SCHEMA, '/contact': FAQ_SCHEMA }
+
 export function normalizePagePath(pathname) {
   const path = pathname.toLowerCase().replace(/\/+$/, '') || '/'
   return Object.hasOwn(PAGE_ALIASES, path) ? PAGE_ALIASES[path] : path
@@ -118,7 +158,8 @@ export function getPageSeo(pathname) {
       canonical: SITE_ORIGIN + path,
       image: SITE_ORIGIN + (page.image || '/assets/logo.png'),
       robots: 'index, follow, max-image-preview:large',
-      schema: path === '/' ? RESTAURANT_SCHEMA : null
+      faq: path === '/contact' ? CONTACT_FAQ : null,
+      schema: PAGE_SCHEMA[path] || null
     }
   }
   const isAdmin = ADMIN_PATHS.includes(path)

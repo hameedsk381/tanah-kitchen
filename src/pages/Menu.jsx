@@ -244,6 +244,7 @@ export default function Menu() {
                 className="font-display font-extrabold leading-tight text-[#E5E2DC] mb-4"
                 style={{ fontSize: 'clamp(2.4rem, 5.5vw, 4.5rem)' }}
               >
+                <span className="sr-only">Food menu at Tanah Kitchen &amp; Bar, Gachibowli: </span>
                 A Symphony of Global &amp; <br />
                 <span className="font-normal text-[#E5E2DC]">Regional Flavors</span>
               </h1>
@@ -270,6 +271,7 @@ export default function Menu() {
                 className="font-display font-extrabold leading-tight text-[#E5E2DC] mb-4"
                 style={{ fontSize: 'clamp(2.4rem, 5.5vw, 4.5rem)' }}
               >
+                <span className="sr-only">Drinks and cocktail menu at Tanah Kitchen &amp; Bar, Gachibowli: </span>
                 The Liquid Library
               </h1>
               <div className="w-20 h-[2px] bg-[#E5E2DC]/60 mx-auto rounded-full mb-4" />

@@ -134,6 +134,7 @@ export default function Footer() {
                       if (emailError) setEmailError('')
                     }}
                     placeholder="E-mail Address"
+                    aria-label="Email address for newsletter"
                     className="wp-form-input text-xs flex-1 py-2.5 px-4 bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:bg-white/20 focus:border-[#E5E2DC]"
                     maxLength={120}
                   />

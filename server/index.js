@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { replaceCollection } from './lib/replaceCollection.js'
 import { isBookingDate, isBookingPartySize, isBookingPhone, normalizeBookingConfig } from '../shared/booking.js'
+import { SITE_ORIGIN } from '../shared/siteSeo.js'
 import express from 'express'
 import cors from 'cors'
 import compression from 'compression'
@@ -90,6 +91,17 @@ try {
 }
 
 
+
+app.disable('x-powered-by')
+app.use((req, res, next) => {
+  res.set({
+    'Strict-Transport-Security': 'max-age=31536000',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Frame-Options': 'SAMEORIGIN'
+  })
+  next()
+})
 
 // Middleware: Enable Gzip / Brotli Compression
 app.use(compression())
@@ -822,9 +834,9 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char])
 
-async function renderMenuSummary() {
-  if (!isDbConnected()) return ''
-  const items = await MenuItem.find({}, 'name category price').sort({ category: 1, name: 1 }).lean()
+async function renderMenuFallback() {
+  if (!isDbConnected()) return { summary: '', schema: '' }
+  const items = await MenuItem.find({}, 'name category price desc').sort({ category: 1, name: 1 }).lean()
   const byCategory = new Map()
   const seen = new Set()
   for (const item of items) {
@@ -834,14 +846,37 @@ async function renderMenuSummary() {
     if (!byCategory.has(item.category)) byCategory.set(item.category, [])
     byCategory.get(item.category).push(item)
   }
-  return [...byCategory].map(([category, dishes]) => `<section>
+  const sections = [...byCategory]
+  const summary = sections.map(([category, dishes]) => `<section>
       <h2>${escapeHtml(category)}</h2>
       <ul>${dishes.map((d) => `<li>${escapeHtml(d.name)}${d.price ? ` — ₹${escapeHtml(d.price)}` : ''}</li>`).join('')}</ul>
     </section>`).join('\n    ')
+
+  const menuSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Menu',
+    name: 'Tanah Kitchen & Bar food menu',
+    url: SITE_ORIGIN + '/menu',
+    inLanguage: 'en',
+    hasMenuSection: sections.map(([category, dishes]) => ({
+      '@type': 'MenuSection',
+      name: category,
+      hasMenuItem: dishes.map((d) => ({
+        '@type': 'MenuItem',
+        name: d.name,
+        ...(d.desc ? { description: d.desc } : {}),
+        ...(d.price ? { offers: { '@type': 'Offer', price: d.price, priceCurrency: 'INR' } } : {})
+      }))
+    }))
+  }
+  const schema = sections.length
+    ? `<script type="application/ld+json">${JSON.stringify(menuSchema).replaceAll('<', '\\u003c')}</script>`
+    : ''
+  return { summary, schema }
 }
 
 if (fs.existsSync(DIST_DIR)) {
-  app.use(websiteRoutes(DIST_DIR, STATIC_CACHE_OPTS, { renderMenuSummary }))
+  app.use(websiteRoutes(DIST_DIR, STATIC_CACHE_OPTS, { renderMenuFallback }))
 }
 
 // Connect to MongoDB and start server

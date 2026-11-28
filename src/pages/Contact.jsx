@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { MapPin, Phone, MessageSquare, Mail, Clock, CheckCircle } from 'lucide-react'
 import { useSiteContent } from '../context/SiteContentContext'
+import { CONTACT_FAQ } from '../../shared/siteSeo.js'
 
 export default function Contact() {
   const { contact: contactData } = useSiteContent()
@@ -68,6 +69,7 @@ export default function Contact() {
             className="font-display font-extrabold leading-tight text-[#E5E2DC] mb-4"
             style={{ fontSize: 'clamp(2.4rem, 6vw, 4.5rem)' }}
           >
+            <span className="sr-only">Contact, hours and directions for Tanah Kitchen &amp; Bar, Gachibowli: </span>
             Find Your Way to the Nest
           </h1>
           <div className="w-20 h-[2px] bg-[#E5E2DC]/60 mx-auto rounded-full mb-4" />
@@ -89,7 +91,7 @@ export default function Contact() {
                   LOCATION &amp; CONTACTS
                 </span>
                 <h2 className="font-display text-3xl md:text-4xl font-bold text-[#5E332E]">
-                  Tanah Bar &amp; Kitchen
+                  Tanah Kitchen &amp; Bar
                 </h2>
               </div>
 
@@ -200,12 +202,12 @@ export default function Contact() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-xs font-bold tracking-wider uppercase text-[#5E332E] block mb-1.5">
+                      <label htmlFor="contact-name" className="text-xs font-bold tracking-wider uppercase text-[#5E332E] block mb-1.5">
                         Your Name *
                       </label>
                       <input
                         type="text"
-                        name="name"
+                        name="name" id="contact-name"
                         value={form.name}
                         onChange={handleChange}
                         placeholder="e.g. John Doe"
@@ -215,12 +217,12 @@ export default function Contact() {
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold tracking-wider uppercase text-[#5E332E] block mb-1.5">
+                      <label htmlFor="contact-phone" className="text-xs font-bold tracking-wider uppercase text-[#5E332E] block mb-1.5">
                         Phone Number *
                       </label>
                       <input
                         type="tel"
-                        name="phone"
+                        name="phone" id="contact-phone"
                         value={form.phone}
                         onChange={handleChange}
                         placeholder="e.g. 89777 30291"
@@ -231,12 +233,12 @@ export default function Contact() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold tracking-wider uppercase text-[#5E332E] block mb-1.5">
+                    <label htmlFor="contact-email" className="text-xs font-bold tracking-wider uppercase text-[#5E332E] block mb-1.5">
                       Email Address *
                     </label>
                     <input
                       type="email"
-                      name="email"
+                      name="email" id="contact-email"
                       value={form.email}
                       onChange={handleChange}
                       placeholder="you@domain.com"
@@ -246,11 +248,11 @@ export default function Contact() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold tracking-wider uppercase text-[#5E332E] block mb-1.5">
+                    <label htmlFor="contact-message" className="text-xs font-bold tracking-wider uppercase text-[#5E332E] block mb-1.5">
                       Message / Inquiry Details *
                     </label>
                     <textarea
-                      name="message"
+                      name="message" id="contact-message"
                       value={form.message}
                       onChange={handleChange}
                       placeholder="Tell us what you would like to ask..."
@@ -270,6 +272,22 @@ export default function Contact() {
               )}
             </div>
 
+          </div>
+        </div>
+      </section>
+
+      <section className="wp-section bg-white border-t border-[#5E332E]/15">
+        <div className="wp-container max-w-3xl">
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-[#5E332E] mb-6 text-center">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-3">
+            {CONTACT_FAQ.map(({ question, answer }) => (
+              <details key={question} className="wp-card p-5 group">
+                <summary className="cursor-pointer font-semibold text-[#1E1B18] font-body">{question}</summary>
+                <p className="mt-3 text-sm font-light text-[#1E1B18]/80 leading-relaxed font-body">{answer}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

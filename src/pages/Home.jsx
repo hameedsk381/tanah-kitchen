@@ -155,7 +155,7 @@ export default function Home() {
 
   return (
     <main className="flex-grow overflow-x-hidden select-none bg-light-cream text-near-black">
-      <h1 className="sr-only">Tanah Bar &amp; Kitchen | South Indian Bar &amp; Kitchen with Roof Top Dining in Gachibowli, Hyderabad</h1>
+      <h1 className="sr-only">Tanah Kitchen &amp; Bar — Rooftop Restaurant and Bar in Gachibowli, Hyderabad</h1>
 
       {/* ==========================================
           1. CINEMATIC HERO (WordPress Elementor Style Hero Banner with Diffuse Palette Overlay)

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { ADMIN_PATHS, BUSINESS, getPageSeo, MENU_PLACEHOLDER, PUBLIC_PAGES } from '../shared/siteSeo.js'
+import { ADMIN_PATHS, BUSINESS, getPageSeo, MENU_PLACEHOLDER, MENU_SCHEMA_PLACEHOLDER, PUBLIC_PAGES, SITE_ORIGIN } from '../shared/siteSeo.js'
 
 // Must match the hero <picture> in src/pages/Home.jsx so each screen preloads only the file it uses.
 const HERO_PRELOAD = {
@@ -44,10 +44,13 @@ function renderHead(page) {
   }
   if (page.schema) {
     tags.push(`<script data-initial-seo type="application/ld+json">${JSON.stringify(page.schema).replaceAll('<', '\\u003c')}</script>`)
+  }
+  if (page.canonical === SITE_ORIGIN + '/') {
     for (const orientation of ['portrait', 'landscape']) {
       tags.push(`<link rel="preload" as="image" href="${escapeHtml(HERO_PRELOAD[orientation])}" media="(orientation: ${orientation})" fetchpriority="high">`)
     }
   }
+  if (page.canonical?.endsWith('/menu')) tags.push(MENU_SCHEMA_PLACEHOLDER)
   return tags.join('\n  ')
 }
 
@@ -57,6 +60,11 @@ function renderSummary(page) {
     ${page.description ? `<p>${escapeHtml(page.description)}</p>` : ''}
     ${page.detail ? `<p>${escapeHtml(page.detail)}</p>` : ''}
     ${page.canonical?.endsWith('/menu') ? MENU_PLACEHOLDER : ''}
+    ${page.faq ? `<section aria-label="Frequently asked questions">
+      <h2>Frequently asked questions</h2>
+      ${page.faq.map(({ question, answer }) => `<h3>${escapeHtml(question)}</h3>
+      <p>${escapeHtml(answer)}</p>`).join('\n      ')}
+    </section>` : ''}
     ${page.canonical ? `<section aria-label="Visit Tanah Kitchen & Bar">
       <h2>Visit us</h2>
       <p>${escapeHtml(BUSINESS.address)}</p>

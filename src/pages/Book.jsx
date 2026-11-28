@@ -293,12 +293,12 @@ export default function Book() {
                   {/* Name & Phone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+                      <label htmlFor="book-name" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
                         Full Name *
                       </label>
                       <input
                         type="text"
-                        name="name"
+                        name="name" id="book-name"
                         value={form.name}
                         onChange={handleChange}
                         placeholder="e.g. Sarah Sharma"
@@ -308,12 +308,12 @@ export default function Book() {
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+                      <label htmlFor="book-phone" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
                         Phone Number *
                       </label>
                       <input
                         type="tel"
-                        name="phone"
+                        name="phone" id="book-phone"
                         value={form.phone}
                         onChange={handleChange}
                         placeholder="+91 98765 43210"
@@ -325,12 +325,12 @@ export default function Book() {
 
                   {/* Email */}
                   <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+                    <label htmlFor="book-email" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
                       Email Address *
                     </label>
                     <input
                       type="email"
-                      name="email"
+                      name="email" id="book-email"
                       value={form.email}
                       onChange={handleChange}
                       placeholder="sarah@example.com"
@@ -342,13 +342,13 @@ export default function Book() {
                   {/* Date, Time & Number of Guests */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+                      <label htmlFor="book-date" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
                         Date *
                       </label>
                       <input
                         type="date"
                         min={bookingDateToday()}
-                        name="date"
+                        name="date" id="book-date"
                         value={form.date}
                         onChange={handleChange}
                         className="w-full px-3.5 py-3 rounded-xl border border-[#5E332E]/20 text-xs sm:text-sm focus:outline-none bg-white"
@@ -357,10 +357,11 @@ export default function Book() {
                     </div>
 
                     <div className="relative" ref={timeDropdownRef}>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+                      <label htmlFor="book-time" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
                         Time Slot *
                       </label>
                       <button
+                        id="book-time"
                         type="button"
                         onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
                         className="w-full px-3.5 py-3 rounded-xl border border-[#5E332E]/20 text-xs sm:text-sm bg-white text-left flex items-center justify-between focus:outline-none focus:border-[#5E332E] cursor-pointer shadow-xs"
@@ -451,11 +452,11 @@ export default function Book() {
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+                      <label htmlFor="book-guests" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
                         Number of Guests *
                       </label>
                       <select
-                        name="guests"
+                        name="guests" id="book-guests"
                         value={form.guests}
                         onChange={handleChange}
                         className="w-full px-3.5 py-3 rounded-xl border border-[#5E332E]/20 text-xs sm:text-sm focus:outline-none bg-white"
@@ -499,11 +500,11 @@ export default function Book() {
 
                   {/* Special Requests / Notes */}
                   <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+                    <label htmlFor="book-notes" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
                       Special Requests / Notes
                     </label>
                     <textarea
-                      name="notes"
+                      name="notes" id="book-notes"
                       value={form.notes}
                       onChange={handleChange}
                       placeholder="Special celebration, dietary requirements, quiet table preference..."
