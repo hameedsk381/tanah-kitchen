@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Shield, Lock, Eye, FileText, Mail, Phone } from 'lucide-react'
-import SEO from '../components/SEO'
 import { useSiteContent } from '../context/SiteContentContext'
 
 export default function PrivacyPolicy() {
@@ -12,16 +11,6 @@ export default function PrivacyPolicy() {
 
   return (
     <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
-      <SEO
-        title="Privacy Policy | Tanah Kitchen & Bar Hyderabad"
-        description="Read the official Privacy Policy for Tanah Kitchen & Bar. Learn how we handle table reservation data, contact inquiries, personal information, and data security."
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
-          'name': 'Tanah Kitchen & Bar Privacy Policy',
-          'url': 'https://tanahkitchen.com/privacy-policy'
-        }}
-      />
 
       {/* ── 1. Page Header (WordPress Dark Banner) ── */}
       <section className="section-dark relative py-20 lg:py-28 text-center border-b border-light-cream/15">

@@ -5,8 +5,28 @@
       "destination": "https://tanah-backend-production.up.railway.app/api/$1"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:page(about|menu|gallery|book|contact|privacy-policy|terms-and-conditions)",
+      "destination": "/_pages/:page.html"
+    },
+    {
+      "source": "/:page(admin|menu-manager)",
+      "destination": "/_pages/admin.html"
+    },
+    {
+      "source": "/admin/menu",
+      "destination": "/_pages/admin.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/privacy",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms-and-conditions",
+      "permanent": true
     }
   ],
   "headers": [

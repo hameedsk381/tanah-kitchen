@@ -24,6 +24,7 @@ import { Content } from './models/Content.js'
 import { Reservation } from './models/Reservation.js'
 import { Storage } from '@google-cloud/storage'
 import { resetBentoDefaults, resetGalleryDefaults } from './lib/seed.js'
+import { redirectLegacyHostname, websiteRoutes } from './lib/websiteRoutes.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -92,10 +93,13 @@ try {
 
 // Middleware: Enable Gzip / Brotli Compression
 app.use(compression())
+app.use(redirectLegacyHostname)
 app.use(cors({
   origin: [
     'http://localhost:5173',
     'http://localhost:5000',
+    'https://tanahkitchenandbar.com',
+    'https://www.tanahkitchenandbar.com',
     'https://tanahkitchen.com',
     'https://www.tanahkitchen.com',
     'https://tanah-kitchen.vercel.app'
@@ -813,30 +817,9 @@ app.get('/api/uploads', requireAdmin, async (req, res) => {
   }
 })
 
-// ── SERVE FRONTEND (PRODUCTION / SPA FALLBACK) ──
+// ── SERVE FRONTEND (PRODUCTION) ──
 if (fs.existsSync(DIST_DIR)) {
-  app.use(express.static(DIST_DIR, STATIC_CACHE_OPTS))
-
-  // Return 404 for stale/missing assets instead of index.html
-  app.use('/assets', (req, res) => {
-    res.status(404).send('Asset chunk not found')
-  })
-
-  app.use((req, res, next) => {
-    if (
-      (req.method === 'GET' || req.method === 'HEAD') &&
-      !req.path.startsWith('/api') &&
-      !req.path.startsWith('/uploads') &&
-      !req.path.startsWith('/assets') &&
-      !req.path.includes('.')
-    ) {
-      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0')
-      res.setHeader('Pragma', 'no-cache')
-      res.setHeader('Expires', '0')
-      return res.sendFile(path.join(DIST_DIR, 'index.html'))
-    }
-    next()
-  })
+  app.use(websiteRoutes(DIST_DIR, STATIC_CACHE_OPTS))
 }
 
 // Connect to MongoDB and start server

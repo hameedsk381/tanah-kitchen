@@ -5,7 +5,7 @@ export const corporatePackagesData = {
     venue: "TANAH Kitchen & Bar",
     phone: "+91 89777 30291",
     email: "reservations@tanahkitchen.com",
-    website: "www.tanahkitchen.com",
+    website: "tanahkitchenandbar.com",
     address: "5th Floor, Opp. Meenakshi Bamboos Road, Near AIG Hospital, P Janardhan Reddy Nagar, Gachibowli, Hyderabad, Telangana – 500032"
   },
   packages: [

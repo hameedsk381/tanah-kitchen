@@ -11,7 +11,6 @@ import {
   Check
 } from 'lucide-react'
 import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
-import SEO from '../components/SEO'
 import { useMenu } from '../context/MenuContext'
 import { useSiteContent } from '../context/SiteContentContext'
 import CorporatePackagesSection from '../components/CorporatePackagesSection'
@@ -156,27 +155,6 @@ export default function Home() {
 
   return (
     <main className="flex-grow overflow-x-hidden select-none bg-light-cream text-near-black">
-      <SEO
-        title="Tanah Bar & Kitchen | South Indian Bar & Kitchen with Roof Top Dining in Gachibowli, Hyderabad"
-        description="Tanah Bar & Kitchen in Gachibowli, Hyderabad. South Indian soul food, craft cocktails under the stars, 120-seater indoor nest dining, 100-seater open-to-sky rooftop, and weekend live music."
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': ['Restaurant', 'BarOrPub'],
-          'name': 'Tanah Bar & Kitchen',
-          'url': 'https://tanahkitchen.com/',
-          'telephone': '+91-8977730291',
-          'servesCuisine': ['South Indian', 'Continental', 'North Indian', 'Gourmet Bites', 'Craft Cocktails'],
-          'priceRange': '₹₹₹',
-          'address': {
-            '@type': 'PostalAddress',
-            'streetAddress': '5th Floor, Vaishnavi Splendora, opp Meenakshi Bamboos, beside AIG Hospital, next to Deloitte Office',
-            'addressLocality': 'Gachibowli',
-            'addressRegion': 'Telangana',
-            'postalCode': '500032',
-            'addressCountry': 'IN'
-          }
-        }}
-      />
       <h1 className="sr-only">Tanah Bar &amp; Kitchen | South Indian Bar &amp; Kitchen with Roof Top Dining in Gachibowli, Hyderabad</h1>
 
       {/* ==========================================

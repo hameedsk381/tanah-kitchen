@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { MapPin, Phone, MessageSquare, Mail, Clock, CheckCircle } from 'lucide-react'
-import SEO from '../components/SEO'
 import { useSiteContent } from '../context/SiteContentContext'
 
 export default function Contact() {
@@ -49,25 +48,6 @@ export default function Contact() {
 
   return (
     <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
-      <SEO
-        title="Contact Us & Location Directions | Tanah Kitchen & Bar Gachibowli"
-        description="Get directions and contact information for Tanah Kitchen & Bar. Located on 5th Floor, Vaishnavi Splendora, opp Meenakshi Bamboos, beside AIG Hospital, Gachibowli, Hyderabad."
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'LocalBusiness',
-          'name': 'Tanah Kitchen & Bar',
-          'url': 'https://tanahkitchen.com/contact',
-          'telephone': '+91-8977730291',
-          'address': {
-            '@type': 'PostalAddress',
-            'streetAddress': '5th Floor, Vaishnavi Splendora, opp Meenakshi Bamboos, beside AIG Hospital',
-            'addressLocality': 'Gachibowli',
-            'addressRegion': 'Telangana',
-            'postalCode': '500032',
-            'addressCountry': 'IN'
-          }
-        }}
-      />
 
       {/* ── 1. Page Header (WordPress Banner) ── */}
       <section className="section-dark relative py-20 lg:py-28 text-center border-b border-light-cream/15 overflow-hidden">

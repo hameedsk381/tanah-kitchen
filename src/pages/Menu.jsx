@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search } from 'lucide-react'
 import { useMenu } from '../context/MenuContext'
-import SEO from '../components/SEO'
 import { liquidLibraryData } from '../data/barMenuData'
 import { getCdnUrl } from '../utils/cdn'
 
@@ -139,7 +138,6 @@ export default function Menu() {
     }
   }
   useEffect(() => {
-    document.title = menuType === 'food' ? 'Seasonal Menu | Tanah Kitchen & Bar' : 'Liquid Library | Tanah Kitchen & Bar'
     window.scrollTo(0, 0)
   }, [menuType])
 
@@ -205,21 +203,6 @@ export default function Menu() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1E1B18] pt-24 font-body">
-      <SEO
-        title="Curated Menu & Liquid Library | Tanah Kitchen & Bar"
-        description="Explore the curated gastronomy and artisanal Liquid Library of Tanah Kitchen & Bar in Gachibowli, Hyderabad."
-        pathname="/menu"
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'Menu',
-          'name': 'Tanah Dining & Bar Menu',
-          'url': 'https://tanahkitchen.com/menu',
-          'mainEntity': {
-            '@type': 'FoodEstablishment',
-            'name': 'Tanah Kitchen & Bar'
-          }
-        }}
-      />
       
       {/* 1. Page Header with Food/Liquid Switcher */}
       <section className="section-dark bg-[#5E332E] relative py-20 md:py-24 text-center border-b border-[#E5E2DC]/15">

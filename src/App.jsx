@@ -1,11 +1,12 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Link, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { MenuProvider } from './context/MenuContext'
 import { SiteContentProvider } from './context/SiteContentContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import FloatingActionBar from './components/FloatingActionBar'
+import SEO from './components/SEO'
 
 // Primary pages
 import Home from './pages/Home'
@@ -32,12 +33,27 @@ function PageLoader() {
   )
 }
 
+function NotFound() {
+  return (
+    <main className="flex-grow px-6 pb-16 pt-44 text-center">
+      <h1 className="font-display text-4xl">Page not found</h1>
+      <p className="my-6">Find our menu, book a table, or get directions to Tanah.</p>
+      <nav aria-label="Restaurant links" className="flex flex-wrap justify-center gap-6">
+        <Link to="/menu" className="underline">Menu</Link>
+        <Link to="/book" className="underline">Book a table</Link>
+        <Link to="/contact" className="underline">Contact</Link>
+      </nav>
+    </main>
+  )
+}
+
 function App() {
   return (
     <HelmetProvider>
       <SiteContentProvider>
         <MenuProvider>
           <Router>
+            <SEO />
             <div className="flex flex-col min-h-screen bg-bg-primary text-text-dark">
               <Navbar />
               <Suspense fallback={<PageLoader />}>
@@ -55,6 +71,7 @@ function App() {
                   <Route path="/admin" element={<AdminMenu />} />
                   <Route path="/admin/menu" element={<AdminMenu />} />
                   <Route path="/menu-manager" element={<AdminMenu />} />
+                  <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
               <Footer />

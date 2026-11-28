@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
-import SEO from '../components/SEO'
 import { useMenu } from '../context/MenuContext'
 
 export default function Gallery() {
@@ -19,16 +18,6 @@ export default function Gallery() {
 
   return (
     <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
-      <SEO
-        title="Visual Gallery & Ambiance | Tanah Kitchen & Bar Hyderabad"
-        description="Browse high-definition photos of Tanah Kitchen & Bar. Rooftop dining terrace, woven bamboo tree canopy, custom ceramics, signature dishes, and mixology cocktails in Gachibowli."
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'ImageGallery',
-          'name': 'Tanah Kitchen & Bar Visual Archives',
-          'url': 'https://tanahkitchen.com/gallery'
-        }}
-      />
 
       {/* ── 1. Page Header (WordPress Banner) ── */}
       <section className="section-dark relative py-20 lg:py-28 text-center border-b border-light-cream/15">

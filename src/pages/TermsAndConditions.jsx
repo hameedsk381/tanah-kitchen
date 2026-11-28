@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Scale, Clock, Wine, Shirt, AlertCircle, FileCheck, Mail, Phone } from 'lucide-react'
-import SEO from '../components/SEO'
 import { useSiteContent } from '../context/SiteContentContext'
 
 export default function TermsAndConditions() {
@@ -12,16 +11,6 @@ export default function TermsAndConditions() {
 
   return (
     <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
-      <SEO
-        title="Terms & Conditions | Tanah Kitchen & Bar Hyderabad"
-        description="Review the Terms and Conditions of dining, reservations, resort casual dress code, and Liquid Library policies at Tanah Kitchen & Bar, Gachibowli."
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
-          'name': 'Tanah Kitchen & Bar Terms and Conditions',
-          'url': 'https://tanahkitchen.com/terms-and-conditions'
-        }}
-      />
 
       {/* ── 1. Page Header (WordPress Dark Banner) ── */}
       <section className="section-dark relative py-20 lg:py-28 text-center border-b border-light-cream/15">

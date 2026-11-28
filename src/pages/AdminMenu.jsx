@@ -32,7 +32,6 @@ import AdminReservations from '../components/AdminReservations'
 import { useMenu } from '../context/MenuContext'
 import { getCdnUrl } from '../utils/cdn'
 import { getAuthHeaders } from '../utils/apiAuth'
-import SEO from '../components/SEO'
 
 // Catalog of 54 pure DSLR food photos
 const ALL_FOOD_IMAGES = Array.from({ length: 54 }, (_, i) => ({
@@ -427,10 +426,6 @@ export default function AdminMenu() {
   if (!authToken) {
     return (
       <main className="min-h-screen bg-[#FAF8F5] flex items-center justify-center p-4 sm:p-6 font-body">
-        <SEO
-          title="Admin Login | Tanah Kitchen & Bar"
-          description="Authenticate to access Tanah Kitchen & Bar Content & Bento Management Studio."
-        />
 
         <motion.div
           initial={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -541,10 +536,6 @@ export default function AdminMenu() {
   // ── AUTHENTICATED: RENDER FULL ADMIN STUDIO ──
   return (
     <main className="min-h-screen bg-[#FAF8F5] text-[#1E1B18] pt-28 pb-20 font-body">
-      <SEO
-        title="Admin Content & Bento Studio | Tanah Kitchen"
-        description="Live customizer for Home Page Bento Grid, Menu items, and Gallery category mapping."
-      />
 
       {/* Toast Notification */}
       <AnimatePresence>

@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle, Clock, ChevronDown, Check, ShieldCheck } from 'lucide-react'
 import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
-import SEO from '../components/SEO'
 import CorporatePackagesSection from '../components/CorporatePackagesSection'
 import { useSiteContent } from '../context/SiteContentContext'
 
@@ -86,16 +85,6 @@ export default function Book() {
 
   return (
     <main className="flex-grow pt-24 bg-[#FAF8F5] text-[#1E1B18]">
-      <SEO
-        title="Reserve a Table & Corporate Dining | Tanah Kitchen & Bar Hyderabad"
-        description="Book your table or host corporate dining events at Tanah Kitchen & Bar in Gachibowli. Select party size, date, time slots, and customized corporate dining packages."
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'FoodEstablishment',
-          'name': 'Tanah Kitchen & Bar Reservations',
-          'url': 'https://tanahkitchen.com/book'
-        }}
-      />
 
       {/* ── 1. Page Header (Spacious Luxury Banner) ── */}
       <section className="section-dark relative py-20 lg:py-28 text-center border-b border-[#E5E2DC]/15 overflow-hidden">

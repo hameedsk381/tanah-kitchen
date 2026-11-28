@@ -1,8 +1,7 @@
 # Robots.txt for Tanah Kitchen & Bar
-# https://tanahkitchen.com/
+# https://tanahkitchenandbar.com/
 
 User-agent: *
 Allow: /
 
-# Sitemap Index
-Sitemap: https://tanahkitchen.com/sitemap.xml
+Sitemap: https://tanahkitchenandbar.com/sitemap.xml

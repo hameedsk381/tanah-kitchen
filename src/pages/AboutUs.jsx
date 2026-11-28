@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
-import SEO from '../components/SEO'
 
 // The Four Core Pillars from official Brand Story document
 const logoSymbols = [
@@ -60,7 +59,6 @@ const whyTanahList = [
 
 export default function AboutUs() {
   useEffect(() => {
-    document.title = 'Philosophy | Tanah Kitchen & Bar'
     window.scrollTo(0, 0)
   }, [])
 
@@ -81,22 +79,6 @@ export default function AboutUs() {
 
   return (
     <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
-      <SEO
-        title="Our Philosophy & Brand Story | Tanah Kitchen & Bar Gachibowli"
-        description="Discover the story of Tanah Kitchen & Bar. Meaning 'Earth', Tanah is built branch by branch like a nest—celebrating community, rest, organic architecture, and authentic hospitality."
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'AboutPage',
-          'name': 'The Tanah Story & Philosophy',
-          'url': 'https://tanahkitchen.com/about',
-          'mainEntity': {
-            '@type': 'Organization',
-            'name': 'Tanah Kitchen & Bar',
-            'foundingDate': '2025',
-            'description': 'A community gathering place built on the symbolism of birds, nests, and the earth.'
-          }
-        }}
-      />
 
       {/* ── 1. Hero Header (WordPress Page Title Banner) ── */}
       <section className="section-dark relative py-20 lg:py-28 flex items-center justify-center border-b border-light-cream/15">
