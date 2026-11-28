@@ -1,6 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { ADMIN_PATHS, getPageSeo, PUBLIC_PAGES, SITE_ORIGIN } from '../shared/siteSeo.js'
+import { ADMIN_PATHS, BUSINESS, getPageSeo, MENU_PLACEHOLDER, PUBLIC_PAGES } from '../shared/siteSeo.js'
+
+// Must match the hero <picture> in src/pages/Home.jsx so each screen preloads only the file it uses.
+const HERO_PRELOAD = {
+  portrait: '/assets/Tanha%20Ambiance/Ambiance-9-mobile.webp',
+  landscape: '/assets/Tanha%20Ambiance/Ambiance-9.webp'
+}
 
 const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -38,8 +44,9 @@ function renderHead(page) {
   }
   if (page.schema) {
     tags.push(`<script data-initial-seo type="application/ld+json">${JSON.stringify(page.schema).replaceAll('<', '\\u003c')}</script>`)
-    const heroImage = page.image.slice(SITE_ORIGIN.length)
-    tags.push(`<link rel="preload" as="image" href="${escapeHtml(heroImage)}" fetchpriority="high">`)
+    for (const orientation of ['portrait', 'landscape']) {
+      tags.push(`<link rel="preload" as="image" href="${escapeHtml(HERO_PRELOAD[orientation])}" media="(orientation: ${orientation})" fetchpriority="high">`)
+    }
   }
   return tags.join('\n  ')
 }
@@ -49,6 +56,13 @@ function renderSummary(page) {
     <h1>${escapeHtml(page.heading)}</h1>
     ${page.description ? `<p>${escapeHtml(page.description)}</p>` : ''}
     ${page.detail ? `<p>${escapeHtml(page.detail)}</p>` : ''}
+    ${page.canonical?.endsWith('/menu') ? MENU_PLACEHOLDER : ''}
+    ${page.canonical ? `<section aria-label="Visit Tanah Kitchen & Bar">
+      <h2>Visit us</h2>
+      <p>${escapeHtml(BUSINESS.address)}</p>
+      <p>${BUSINESS.hours.map(escapeHtml).join('<br>')}</p>
+      <p>Reservations: <a href="${BUSINESS.phoneHref}">${escapeHtml(BUSINESS.phoneDisplay)}</a></p>
+    </section>` : ''}
     <nav aria-label="Restaurant links"><a href="/">Home</a> · <a href="/menu">Menu</a> · <a href="/book">Book a table</a> · <a href="/contact">Contact</a></nav>
   </main>`
 }

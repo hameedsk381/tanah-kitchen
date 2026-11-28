@@ -818,8 +818,30 @@ app.get('/api/uploads', requireAdmin, async (req, res) => {
 })
 
 // ── SERVE FRONTEND (PRODUCTION) ──
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char])
+
+async function renderMenuSummary() {
+  if (!isDbConnected()) return ''
+  const items = await MenuItem.find({}, 'name category price').sort({ category: 1, name: 1 }).lean()
+  const byCategory = new Map()
+  const seen = new Set()
+  for (const item of items) {
+    const key = (item.name || '').trim().toLowerCase()
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    if (!byCategory.has(item.category)) byCategory.set(item.category, [])
+    byCategory.get(item.category).push(item)
+  }
+  return [...byCategory].map(([category, dishes]) => `<section>
+      <h2>${escapeHtml(category)}</h2>
+      <ul>${dishes.map((d) => `<li>${escapeHtml(d.name)}${d.price ? ` — ₹${escapeHtml(d.price)}` : ''}</li>`).join('')}</ul>
+    </section>`).join('\n    ')
+}
+
 if (fs.existsSync(DIST_DIR)) {
-  app.use(websiteRoutes(DIST_DIR, STATIC_CACHE_OPTS))
+  app.use(websiteRoutes(DIST_DIR, STATIC_CACHE_OPTS, { renderMenuSummary }))
 }
 
 // Connect to MongoDB and start server

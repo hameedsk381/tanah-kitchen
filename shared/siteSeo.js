@@ -28,7 +28,8 @@ export const PUBLIC_PAGES = {
   '/about': {
     title: 'About Tanah Kitchen & Bar | Gachibowli, Hyderabad',
     heading: 'About Tanah Kitchen & Bar',
-    description: 'Learn about the design, food and hospitality behind Tanah Kitchen & Bar, an indoor restaurant and rooftop bar in Gachibowli.'
+    description: 'Learn about the design, food and hospitality behind Tanah Kitchen & Bar, an indoor restaurant and rooftop bar in Gachibowli.',
+    detail: 'Named after the word meaning ‘Earth’, Tanah is designed as a gathering place where teams and professionals come together beyond the work place to unwind after work, share exceptional food, celebrate achievements, strengthen relationships, and create memorable experiences. Whether it’s a dinner for 10 or a celebration for 200, Tanah creates private dining experiences people remember.'
   },
   '/gallery': {
     title: 'Restaurant & Rooftop Photos | Tanah Kitchen & Bar',
@@ -51,13 +52,28 @@ export const PUBLIC_PAGES = {
 export const PAGE_ALIASES = { '/privacy': '/privacy-policy', '/terms': '/terms-and-conditions', '/index.html': '/' }
 export const ADMIN_PATHS = ['/admin', '/admin/menu', '/menu-manager']
 
+export const MENU_PLACEHOLDER = '<!-- menu-items -->'
+
+export const BUSINESS = {
+  address: '5th Floor, Vaishnavi Splendora, opp Meenakshi Bamboos, beside AIG Hospital, Gachibowli, Hyderabad, Telangana 500032',
+  phoneDisplay: '+91 89777 30291',
+  phoneHref: 'tel:+918977730291',
+  hours: ['Sunday – Thursday: 12:00 PM – 11:00 PM', 'Friday & Saturday: 12:00 PM – 12:00 AM']
+}
+
 const RESTAURANT_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': ['Restaurant', 'BarOrPub'],
   '@id': SITE_ORIGIN + '/#restaurant',
   name: 'Tanah Kitchen & Bar',
   url: SITE_ORIGIN + '/',
-  image: SITE_ORIGIN + PUBLIC_PAGES['/'].image,
+  image: [
+    SITE_ORIGIN + PUBLIC_PAGES['/'].image,
+    SITE_ORIGIN + '/assets/Tanha%20Ambiance/Ambiance-25.webp',
+    SITE_ORIGIN + '/assets/Tanha%20Food/food-3.webp'
+  ],
+  logo: SITE_ORIGIN + '/assets/logo.png',
+  priceRange: '₹79 – ₹1,799',
   telephone: '+91-8977730291',
   email: 'reservations@tanahkitchen.com',
   servesCuisine: ['South Indian', 'North Indian', 'Continental'],
@@ -70,6 +86,20 @@ const RESTAURANT_SCHEMA = {
     addressCountry: 'IN'
   },
   geo: { '@type': 'GeoCoordinates', latitude: 17.44367702161119, longitude: 78.36776618465711 },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+      opens: '12:00',
+      closes: '23:00'
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Friday', 'Saturday'],
+      opens: '12:00',
+      closes: '23:59'
+    }
+  ],
   hasMenu: SITE_ORIGIN + '/menu',
   acceptsReservations: SITE_ORIGIN + '/book'
 }

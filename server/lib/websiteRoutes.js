@@ -1,6 +1,7 @@
 import express from 'express'
 import path from 'node:path'
-import { ADMIN_PATHS, LEGACY_HOSTS, normalizePagePath, PUBLIC_PAGES, SITE_ORIGIN } from '../../shared/siteSeo.js'
+import { readFile } from 'node:fs/promises'
+import { ADMIN_PATHS, LEGACY_HOSTS, MENU_PLACEHOLDER, normalizePagePath, PUBLIC_PAGES, SITE_ORIGIN } from '../../shared/siteSeo.js'
 
 const isRetrieval = (req) => req.method === 'GET' || req.method === 'HEAD'
 const isBackendPath = (pathname) => /^\/(api|uploads)(\/|$)/i.test(pathname)
@@ -15,7 +16,7 @@ export function redirectLegacyHostname(req, res, next) {
   return res.redirect(308, SITE_ORIGIN + pathname + requestQuery(req))
 }
 
-export function websiteRoutes(distDir, staticOptions) {
+export function websiteRoutes(distDir, staticOptions, { renderMenuSummary } = {}) {
   const router = express.Router()
 
   router.use((req, res, next) => {
@@ -39,8 +40,27 @@ export function websiteRoutes(distDir, staticOptions) {
     if (!isPublicPage && !isAdminPage) return next()
 
     const file = pathname === '/' ? 'index.html' : path.join('_pages', isAdminPage ? 'admin.html' : pathname.slice(1) + '.html')
+    if (pathname === '/menu' && renderMenuSummary) {
+      return sendMenuPage(path.join(distDir, file), res, next)
+    }
     return res.sendFile(path.join(distDir, file), { cacheControl: false, headers: { 'Cache-Control': 'no-cache' } })
   })
+
+  // Puts the live menu into the crawler-visible HTML so non-JavaScript crawlers can read it.
+  async function sendMenuPage(filePath, res, next) {
+    try {
+      const html = await readFile(filePath, 'utf8')
+      let menuHtml = ''
+      try {
+        menuHtml = await renderMenuSummary()
+      } catch (err) {
+        console.error('Menu summary render failed:', err.message)
+      }
+      res.set('Cache-Control', 'no-cache').type('html').send(html.replace(MENU_PLACEHOLDER, () => menuHtml))
+    } catch (err) {
+      next(err)
+    }
+  }
 
   router.use(express.static(distDir, { ...staticOptions, index: false, redirect: false }))
   router.use((req, res, next) => {

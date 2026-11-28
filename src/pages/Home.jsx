@@ -163,14 +163,18 @@ export default function Home() {
       <section className="relative min-h-[95vh] flex flex-col justify-center items-center pt-32 pb-16 px-6 md:px-12 overflow-hidden bg-[#1E1B18]">
         {/* Main Background Image */}
         <div className="absolute inset-0 z-0 overflow-hidden">
-          <img
-            src="/assets/Tanha Ambiance/Ambiance-9.webp"
-            alt="Tanah Bar &amp; Kitchen Main Rooftop Ambiance"
-            fetchPriority="high"
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-cover object-center filter brightness-[0.70] contrast-[1.08] scale-105 transition-transform duration-1000 ease-out"
-          />
+          {/* Portrait screens crop the hero anyway, so they get a pre-cropped smaller file. Keep in sync with HERO_PRELOAD. */}
+          <picture className="block w-full h-full">
+            <source media="(orientation: portrait)" srcSet="/assets/Tanha%20Ambiance/Ambiance-9-mobile.webp" />
+            <img
+              src="/assets/Tanha Ambiance/Ambiance-9.webp"
+              alt="Tanah Bar &amp; Kitchen Main Rooftop Ambiance"
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              className="w-full h-full object-cover object-center filter brightness-[0.70] contrast-[1.08] scale-105 transition-transform duration-1000 ease-out"
+            />
+          </picture>
           {/* Atmospheric Radial Diffuse Glow */}
           <div 
             className="absolute inset-0 z-[1] pointer-events-none"
