@@ -50,9 +50,11 @@ export default function Footer() {
           <div className="space-y-5">
             <Link to="/" className="flex items-center group">
               <img
-                src={getCdnUrl('/assets/logos/logo-telugu-horizontal-light.png')}
-                alt="Tanah Kitchen & Bar (తనః)"
-                className="h-16 sm:h-20 w-auto object-contain bg-transparent border-none shadow-none transition-transform duration-300 group-hover:scale-105"
+                src={getCdnUrl('/assets/logos/logo-primary-horizontal-light.png')}
+                alt="Tanah Kitchen & Bar"
+                width={241}
+                height={66}
+                className="h-auto max-w-full object-contain bg-transparent border-none shadow-none transition-transform duration-300 group-hover:scale-105"
               />
             </Link>
             <p className="text-xs font-light leading-relaxed text-[#FAF8F5]/85 font-body">
