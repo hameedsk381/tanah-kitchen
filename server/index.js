@@ -23,6 +23,7 @@ import { GalleryItem } from './models/GalleryItem.js'
 import { AdminUser } from './models/AdminUser.js'
 import { Content } from './models/Content.js'
 import { Reservation } from './models/Reservation.js'
+import { RESERVATION_EMAIL, reservationEmailJob, smtpSettings, startReservationEmailWorker } from './lib/reservationEmail.js'
 import { Storage } from '@google-cloud/storage'
 import { resetBentoDefaults, resetGalleryDefaults } from './lib/seed.js'
 import { redirectLegacyHostname, websiteRoutes } from './lib/websiteRoutes.js'
@@ -351,7 +352,7 @@ app.put('/api/content/:key', async (req, res) => {
 })
 
 // ── RESERVATION API ──
-const RESERVATION_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const reservationSmtp = smtpSettings()
 const str = (v) => (typeof v === 'string' ? v.trim() : '')
 
 const reservationLimiter = rateLimit({
@@ -398,7 +399,10 @@ app.post('/api/reservations', reservationLimiter, async (req, res) => {
     if (!lunchSlots.includes(data.time) && !dinnerSlots.includes(data.time)) {
       return res.status(400).json({ error: 'Please choose an available booking time', fields: { time: 'Unavailable booking time' } })
     }
-    const reservation = await Reservation.create(data)
+    const notificationQueue = reservationSmtp
+      ? [reservationEmailJob('staff'), reservationEmailJob('received')]
+      : undefined
+    const reservation = await Reservation.create({ ...data, notificationQueue })
     res.status(201).json({ success: true, id: reservation._id, message: 'Reservation received successfully.' })
   } catch (err) {
     console.error('Reservation save failed:', err.message)
@@ -427,7 +431,7 @@ app.get('/api/reservations', protectMutation, async (req, res) => {
     const results = await Reservation.find(filter).sort({ createdAt: -1, _id: -1 })
       .skip((requestedPage - 1) * pageSize).limit(pageSize + 1).lean()
     const items = results.slice(0, pageSize)
-    res.json(paginated ? { items, hasMore: results.length > pageSize } : items)
+    res.json(paginated ? { items, hasMore: results.length > pageSize, emailNotificationsEnabled: Boolean(reservationSmtp) } : items)
   } catch {
     res.status(500).json({ error: 'Failed to fetch reservations' })
   }
@@ -440,7 +444,14 @@ app.patch('/api/reservations/:id', protectMutation, async (req, res) => {
     return res.status(400).json({ error: 'Invalid reservation or status' })
   }
   try {
-    const reservation = await Reservation.findByIdAndUpdate(id, { status }, { new: true, runValidators: true }).lean()
+    const update = { $set: { status } }
+    if (reservationSmtp && status !== 'pending') {
+      update.$push = { notificationQueue: reservationEmailJob(status) }
+    }
+    const changed = await Reservation.findOneAndUpdate({ _id: id, status: { $ne: status } }, update, {
+      new: true, runValidators: true
+    }).lean()
+    const reservation = changed || await Reservation.findById(id).lean()
     if (!reservation) return res.status(404).json({ error: 'Reservation not found' })
     res.json(reservation)
   } catch {
@@ -882,6 +893,7 @@ if (fs.existsSync(DIST_DIR)) {
 // Connect to MongoDB and start server
 connectDB().then(() => {
   startBackupSchedule()
+  startReservationEmailWorker(Reservation, reservationSmtp, isDbConnected)
   app.listen(PORT, () => {
     console.log(`✨ Tanah Kitchen & Bar Server running on http://localhost:${PORT}`)
     console.log(`📁 Serving static assets from ${DIST_DIR}`)

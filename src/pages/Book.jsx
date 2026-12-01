@@ -196,7 +196,7 @@ export default function Book() {
 
               <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#5E332E]/10 text-xs text-[#1E1B18]/85 flex items-center gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-[#5E332E] flex-shrink-0" />
-                <span>Instant reservation confirmation via SMS &amp; Email.</span>
+                <span>Our team will contact you to confirm your table after reviewing your request.</span>
               </div>
             </div>
           </div>
@@ -217,10 +217,13 @@ export default function Book() {
                     <CheckCircle className="w-8 h-8" />
                   </div>
                   <h3 className="font-display text-3xl font-bold text-[#5E332E]">
-                    Reservation Requested!
+                    Table request received
                   </h3>
                   <p className="text-sm font-light text-[#1E1B18]/80 max-w-md mx-auto leading-relaxed font-body">
                     Thank you, <strong className="text-[#5E332E]">{form.name}</strong>. We have received your request for a table for your party of <strong className="text-[#5E332E]">{form.guests}</strong> on <strong className="text-[#5E332E]">{form.date}</strong> at <strong className="text-[#5E332E]">{form.time}</strong> ({form.seatingPreference}).
+                  </p>
+                  <p className="text-sm text-[#1E1B18]/80">
+                    Please wait for our team to confirm your table before making plans.
                   </p>
                   <div className="pt-4">
                     <button
@@ -522,7 +525,7 @@ export default function Book() {
                     disabled={submitting}
                     className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] hover:text-white shadow-lg w-full py-4 text-xs font-extrabold tracking-widest uppercase cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {submitting ? 'Submitting…' : 'Confirm Reservation'}
+                    {submitting ? 'Sending request…' : 'Request a table'}
                   </button>
                 </motion.form>
               )}

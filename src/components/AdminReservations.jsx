@@ -26,6 +26,7 @@ export default function AdminReservations() {
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [emailEnabled, setEmailEnabled] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -39,6 +40,7 @@ export default function AdminReservations() {
         if (cancelled) return
         setReservations(data.items)
         setHasMore(data.hasMore)
+        setEmailEnabled(data.emailNotificationsEnabled)
         setError('')
       })
       .catch((err) => {
@@ -117,6 +119,12 @@ export default function AdminReservations() {
 
       {error && <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>}
 
+      {emailEnabled === false && (
+        <p className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+          Reservation emails are disabled. Check this list for new requests and contact guests directly.
+        </p>
+      )}
+
       {!error && !loading && reservations.length === 0 && (
         <div className="bg-white p-10 rounded-3xl border border-[#5E332E]/15 text-center text-sm text-[#1E1B18]/60">
           No reservations match this view.
@@ -168,6 +176,12 @@ export default function AdminReservations() {
                         <option value="confirmed">Confirmed</option>
                         <option value="cancelled">Cancelled</option>
                       </select>
+                      {r.notificationFailures?.staff && (
+                        <p className="mt-1 text-xs text-amber-800">Staff alert failed.</p>
+                      )}
+                      {r.notificationFailures?.guest && (
+                        <p className="mt-1 text-xs text-amber-800">Guest email failed. Please contact the guest directly.</p>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-xs text-[#1E1B18]/70">{formatReceived(r.createdAt)}</td>
                   </tr>
