@@ -64,13 +64,18 @@ export function SiteContentProvider({ children }) {
     ...bookingConfig.dinnerSlots.map((slot) => ({ slot, period: 'Dinner' }))
   ], [bookingConfig])
 
+  const day = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'Asia/Kolkata' }).format(new Date())
+  const schedule = day === 'Fri' || day === 'Sat' ? contact.timings.weekends : contact.timings.weekdays
+  const todayHours = typeof schedule === 'string' ? schedule.replace(/^[^:]+: /, '') : ''
+
   const value = useMemo(() => ({
     contact,
     bookingConfig,
     bookingTimeSlots,
+    todayHours,
     corporatePackages,
     setCorporatePackages
-  }), [contact, bookingConfig, bookingTimeSlots, corporatePackages])
+  }), [contact, bookingConfig, bookingTimeSlots, todayHours, corporatePackages])
 
   return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>
 }

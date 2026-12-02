@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
+import { useSiteContent } from '../context/SiteContentContext'
 import { getCdnUrl } from '../utils/cdn'
 
 const navLinks = [
@@ -13,6 +14,7 @@ const navLinks = [
 ]
 
 export default function Navbar() {
+  const { todayHours } = useSiteContent()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef(null)
@@ -71,7 +73,7 @@ export default function Navbar() {
                 Opp. Meenakshi Bamboo Road, Gachibowli, Hyderabad
               </span>
               <span>•</span>
-              <span>Open Daily: 12:00 PM – 11:30 PM</span>
+              {todayHours && <span>Today: {todayHours}</span>}
             </div>
             <div className="flex items-center gap-6">
               <a href="tel:+918977730291" className="text-light-cream hover:text-white transition-colors">

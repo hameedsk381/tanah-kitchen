@@ -46,7 +46,7 @@ function NonVegMark() {
 
 export default function Home() {
   const { bentoItems, contentErrors } = useMenu()
-  const { bookingTimeSlots: timeSlots } = useSiteContent()
+  const { bookingTimeSlots: timeSlots, todayHours } = useSiteContent()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -155,12 +155,10 @@ export default function Home() {
 
   return (
     <main className="flex-grow overflow-x-hidden select-none bg-light-cream text-near-black">
-      <h1 className="sr-only">Tanah Kitchen &amp; Bar — Rooftop Restaurant and Bar in Gachibowli, Hyderabad</h1>
-
       {/* ==========================================
           1. CINEMATIC HERO (WordPress Elementor Style Hero Banner with Diffuse Palette Overlay)
           ========================================== */}
-      <section className="relative min-h-[95vh] flex flex-col justify-center items-center pt-32 pb-16 px-6 md:px-12 overflow-hidden bg-[#1E1B18]">
+      <section className="relative min-h-[95vh] flex flex-col justify-center items-center pt-28 pb-12 px-6 md:px-12 lg:pt-44 overflow-hidden bg-brochure-ink">
         {/* Main Background Image */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           {/* Portrait screens crop the hero anyway, so they get a pre-cropped smaller file. Keep in sync with HERO_PRELOAD. */}
@@ -172,20 +170,20 @@ export default function Home() {
               fetchPriority="high"
               loading="eager"
               decoding="async"
-              className="w-full h-full object-cover object-center filter brightness-[0.70] contrast-[1.08] scale-105 transition-transform duration-1000 ease-out"
+              className="w-full h-full object-cover object-center filter brightness-[0.84] scale-105 transition-transform duration-1000 ease-out"
             />
           </picture>
           {/* Atmospheric Radial Diffuse Glow */}
           <div 
             className="absolute inset-0 z-[1] pointer-events-none"
             style={{
-              background: 'radial-gradient(ellipse at 50% 35%, rgba(94, 51, 46, 0.35) 0%, rgba(74, 36, 32, 0.65) 50%, rgba(30, 27, 24, 0.92) 85%, rgba(30, 27, 24, 0.98) 100%)'
+              background: 'linear-gradient(90deg, rgba(56, 18, 14, 0.70), rgba(66, 22, 17, 0.40) 55%, rgba(56, 18, 14, 0.62))'
             }}
           />
           {/* Vertical Diffuse Gradient for Text Contrast */}
-          <div className="absolute inset-0 z-[2] bg-gradient-to-b from-[#1E1B18]/70 via-[#5E332E]/50 to-[#1E1B18]/95 backdrop-blur-[0.5px]" />
+          <div className="absolute inset-0 z-[2] bg-gradient-to-t from-brochure-ink/85 via-transparent to-brochure-ink/25" />
           {/* Bottom Edge Diffuse Transition */}
-          <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#1E1B18] to-transparent z-[3]" />
+          <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-brochure-ink to-transparent z-[3]" />
         </div>
 
         <motion.div
@@ -194,29 +192,18 @@ export default function Home() {
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           className="relative max-w-4xl mx-auto text-center flex flex-col items-center z-10 w-full"
         >
-          {/* Live Status Eyebrow Badge */}
-          <div className="mb-5 flex items-center gap-2">
-            <span className="wp-badge wp-badge-gold shadow-sm flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span>OPEN TODAY • 12:00 PM – 12:00 AM • GACHIBOWLI</span>
-            </span>
-          </div>
+          {todayHours && <p className="mb-4 text-sm font-semibold text-brochure-copper">Today: {todayHours}</p>}
+          <h1 className="mb-5 max-w-4xl text-balance font-display text-3xl font-extrabold leading-tight text-brochure-cream sm:text-5xl lg:text-6xl">
+            Rooftop dining in Gachibowli
+          </h1>
 
-          <h2
-            className="font-display font-extrabold leading-[1.15] tracking-wide text-[#E5E2DC] mb-5"
-            style={{ fontSize: 'clamp(2.4rem, 6vw, 4.6rem)' }}
-          >
-            Your Urban Nest in the<br />
-            <span className="font-normal text-[#E5E2DC]">Heart of Gachibowli.</span>
-          </h2>
-
-          <div className="w-24 h-[2px] bg-[#E5E2DC]/60 rounded-full mb-6" />
+          <div className="w-16 h-[2px] bg-brochure-copper rounded-full mb-6" />
 
           <p className="text-base md:text-lg font-light max-w-3xl leading-relaxed font-body text-[#FAF8F5]/95 px-4 mb-8">
-            Step away from the daily rush into a cozy nest or open-to-sky sanctuary. Whether it’s craft cocktails under the stars, rich South Indian soul food, or global gourmet bites with friends—Tanah is your space to ground yourself and belong.
+            South Indian food and craft cocktails at Tanah Kitchen & Bar. Dine indoors or under the open sky.
           </p>
 
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 w-full max-w-md px-4 sm:px-0 mb-10">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 w-full px-4 sm:px-0 mb-8">
             <a
               href="/book"
               className="wp-btn-pill bg-[#E5E2DC] text-[#5E332E] hover:bg-white hover:text-[#5E332E] shadow-lg w-full sm:w-auto text-center font-bold px-8 py-3.5 text-xs tracking-wider uppercase"

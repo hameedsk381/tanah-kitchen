@@ -50,6 +50,10 @@
      ============================================================ */
 
   /* 1. PANTONE PQ-19-1435TCX Cherry Mahogany */
+  --color-brochure-red: #681F19;
+  --color-brochure-ink: #48201B;
+  --color-brochure-cream: #FFF5E7;
+  --color-brochure-copper: #FFC19D;
   --color-cherry-mahogany: #5E332E;
   --color-cherry-mahogany-dark: #4A2420;
   --color-cherry-mahogany-light: #7A3B35;

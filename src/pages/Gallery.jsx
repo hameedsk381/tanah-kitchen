@@ -22,41 +22,32 @@ export default function Gallery() {
     : galleryItems.filter((item) => item.category.toLowerCase() === selectedCategory.toLowerCase())
 
   return (
-    <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
+    <main className="flex-grow pt-[4.75rem] overflow-hidden bg-brochure-red text-[#1E1B18] lg:pt-[8.75rem]">
 
-      {/* ── 1. Page Header (WordPress Banner) ── */}
-      <section className="section-dark relative py-20 lg:py-28 text-center border-b border-light-cream/15">
-        <div className="relative z-10 wp-container">
-          <span className="wp-badge wp-badge-gold mb-4">
-            ✦ VISUAL ARCHIVE ✦
-          </span>
-          <h1
-            className="font-display font-extrabold leading-tight text-[#E5E2DC] mb-4"
-            style={{ fontSize: 'clamp(2.4rem, 6vw, 4.5rem)' }}
-          >
-            Moments at Tanah
-          </h1>
-          <div className="w-20 h-[2px] bg-[#E5E2DC]/60 mx-auto rounded-full mb-4" />
-          <p className="text-base md:text-lg font-light max-w-xl mx-auto text-[#FAF8F5]/95 leading-relaxed font-body">
-            Step inside our urban nest through the lens.
-          </p>
+      <section className="bg-brochure-red text-brochure-cream">
+        <div className="wp-container grid items-center gap-6 pb-8 pt-6 lg:grid-cols-2 lg:py-12">
+          <div>
+            <h1 className="font-display text-3xl font-extrabold text-brochure-cream sm:text-5xl">Moments at Tanah</h1>
+            <p className="mt-3 text-base text-brochure-cream/90">Explore our rooftop, dining room, food, and cocktails.</p>
+          </div>
+          <img src="/assets/Tanha Ambiance/Ambiance-26.webp" alt="Tanah Kitchen & Bar dining space" className="h-44 w-full object-cover sm:h-60" />
         </div>
       </section>
 
-      {/* ── 2. Main Gallery Grid ── */}
-      <section className="wp-section bg-[#FAF8F5]">
+      <section aria-label="Gallery photos" className="bg-[#FAF8F5] py-8 sm:py-12">
         {contentErrors.gallery && <p role="status" className="text-center">The gallery is temporarily unavailable.</p>}
         <div className="wp-container space-y-10">
 
           {/* Categories Tab (Filter Pills: All | Rooftop & Vibe | Culinary Delights | Cocktails & Brews) */}
-          <div className="flex items-center justify-center gap-3 overflow-x-auto w-full no-scrollbar pb-2">
+          <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-center sm:gap-3">
             {['All', 'Rooftop & Vibe', 'Culinary Delights', 'Cocktails & Brews'].map((cat) => {
               const isActive = selectedCategory.toLowerCase() === cat.toLowerCase()
               return (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-5 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase cursor-pointer transition-all duration-300 whitespace-nowrap ${ isActive ? 'bg-[#5E332E] text-[#E5E2DC] shadow-sm' : 'bg-white text-[#1E1B18] border border-[#5E332E]/15 hover:border-[#5E332E]/40' }`}
+                  aria-pressed={isActive}
+                  className={`min-h-11 px-4 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase cursor-pointer transition-all duration-300 whitespace-nowrap ${ isActive ? 'bg-[#5E332E] text-[#E5E2DC] shadow-sm' : 'bg-white text-[#1E1B18] border border-[#5E332E]/15 hover:border-[#5E332E]/40' }`}
                 >
                   {cat}
                 </button>

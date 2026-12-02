@@ -19,63 +19,43 @@ export default function CorporatePackagesSection() {
   const packagesById = new Map(packages.map((pkg) => [pkg.id, pkg]))
 
   return (
-    <section id="corporate-packages" className="wp-section bg-[#FAF8F5] border-t border-[#5E332E]/10 text-left">
-      <div className="max-w-7xl px-6 sm:px-8 mx-auto space-y-12">
-
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#5E332E]/15 pb-8">
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <span className="wp-badge wp-badge-maroon">
-                BESPOKE PACKAGES
-              </span>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#5E332E]">
-                {terms.minimumGuarantee}
-              </span>
-            </div>
-            <h2 className="font-display font-bold text-3xl md:text-5xl text-[#5E332E] leading-tight uppercase">
-              {title}
-            </h2>
-            <div className="w-16 h-[2px] bg-[#5E332E]/40 rounded-full" />
-            <p className="text-sm md:text-base text-[#1E1B18]/85 font-body leading-relaxed">
-              {tagline}
-            </p>
-            <div className="inline-flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#5E332E]/15 shadow-2xs">
-              <span className="w-5 h-5 rounded-full bg-[#5E332E]/10 text-[#5E332E] flex items-center justify-center text-xs font-bold">
-                ✦
-              </span>
-              <span className="text-xs font-bold text-[#5E332E]">Artisanal Cocktail Pairings &amp; Custom Curation</span>
+    <section id="corporate-packages" aria-labelledby="corporate-packages-heading" className="bg-[#FBF6EE] text-brochure-ink">
+      <div className="bg-brochure-red text-brochure-cream">
+        <div className="mx-auto grid max-w-7xl items-center gap-7 px-6 py-10 sm:px-8 md:grid-cols-[0.9fr_1.1fr] md:gap-10 md:py-14 lg:gap-14">
+          <div>
+            <p className="text-sm font-semibold text-brochure-copper">{terms.minimumGuarantee}</p>
+            <h2 id="corporate-packages-heading" className="mt-3 max-w-xl text-balance font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{title}</h2>
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-brochure-cream/90">{tagline}</p>
+            <div className="mt-5 flex flex-wrap gap-x-5">
+              <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline decoration-brochure-copper/70 underline-offset-4 hover:text-brochure-copper">
+                <Phone size={16} aria-hidden="true" /> {contact.phone}
+              </a>
+              <a href={`mailto:${contact.email}`} className="inline-flex min-h-11 items-center gap-2 break-all text-sm font-semibold underline decoration-brochure-copper/70 underline-offset-4 hover:text-brochure-copper">
+                <Mail size={16} className="shrink-0" aria-hidden="true" /> {contact.email}
+              </a>
             </div>
           </div>
-
-          {/* Quick Contact Badge */}
-          <div className="bg-white p-4 rounded-2xl border border-[#5E332E]/15 shadow-sm space-y-1.5 flex-shrink-0">
-            <span className="text-[10px] font-bold tracking-widest uppercase text-[#5E332E] block">
-              Direct Corporate Desk
-            </span>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#5E332E]">
-              <Phone className="w-3.5 h-3.5" />
-              <a href={`tel:${contact.phone}`} className="hover:underline">{contact.phone}</a>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-[#1E1B18]/80">
-              <Mail className="w-3.5 h-3.5" />
-              <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a>
-            </div>
+          <div className="grid grid-cols-2 gap-2 sm:gap-4">
+            <img src="/assets/corporate-dining.webp" alt="A selection of Tanah dishes on the table" width="960" height="840" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover" />
+            <img src="/assets/corporate-cocktail.webp" alt="A Tanah cocktail being garnished at the bar" width="960" height="840" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover" />
           </div>
         </div>
+      </div>
 
-        {/* Navigation Switcher Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div className="mx-auto max-w-7xl space-y-7 px-6 py-8 sm:px-8 md:space-y-9 md:py-11">
+        <div role="group" aria-label="Corporate package information" className="flex flex-wrap gap-2 border-b border-brochure-red/20 pb-5">
           {[
-            { id: 'packages', label: '1. Package Tiers (The 4 Plans)' },
-            { id: 'comparison', label: '2. Comparison Matrix' },
-            { id: 'pool', label: '3. Menu Pool Selection' },
-            { id: 'terms', label: '4. Terms & Serving Timings' }
+            { id: 'packages', label: 'Packages' },
+            { id: 'comparison', label: 'Compare' },
+            { id: 'pool', label: 'Menu options' },
+            { id: 'terms', label: 'Terms & serving times' }
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              aria-pressed={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-5 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase transition-all duration-300 whitespace-nowrap cursor-pointer ${ activeTab === tab.id ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'bg-white text-[#1E1B18] border border-[#5E332E]/15 hover:border-[#5E332E]/40' }`}
+              className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brochure-red ${activeTab === tab.id ? 'border-brochure-red bg-brochure-red text-brochure-cream' : 'border-brochure-red/25 bg-transparent text-brochure-ink hover:bg-brochure-red/5'}`}
             >
               {tab.label}
             </button>
@@ -84,46 +64,34 @@ export default function CorporatePackagesSection() {
 
         {/* TAB 1: 4 TIERED PACKAGES */}
         {activeTab === 'packages' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {packages.map((pkg) => (
               <motion.div
                 key={pkg.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className={`rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 relative bg-white border ${ pkg.popular ? 'border-[#5E332E] shadow-xl ring-2 ring-[#5E332E]/20' : 'border-[#5E332E]/15 shadow-sm hover:shadow-md' }`}
+                className="flex h-full flex-col overflow-hidden rounded-xl border border-brochure-red/20 bg-white"
               >
-                {pkg.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#5E332E] text-[#E5E2DC] text-[9px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full shadow-md">
-                    ★ Most Recommended
-                  </div>
-                )}
+                <div className="min-h-32 bg-brochure-red px-5 py-5 text-brochure-cream">
+                  <h3 className="font-display text-xl font-bold leading-tight">{pkg.name}</h3>
+                  <p className="mt-2 text-brochure-copper">
+                    <span className="text-2xl font-bold tabular-nums">{formatPrice.format(pkg.price)}</span>
+                    <span className="ml-1.5 text-sm">+ taxes</span>
+                  </p>
+                </div>
 
-                <div className="space-y-4">
-                  <div className="border-b border-[#5E332E]/10 pb-4">
-                    <span className="text-[10px] font-extrabold tracking-widest uppercase text-[#5E332E] block mb-1">
-                      {pkg.badge}
-                    </span>
-                    <h3 className="font-display font-bold text-2xl text-[#5E332E]">
-                      {pkg.name}
-                    </h3>
-                    <div className="mt-2.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#5E332E] bg-[#5E332E]/10 px-3 py-1 rounded-full inline-block">
-                        {formatPrice.format(pkg.price)} + taxes
-                      </span>
-                    </div>
-                  </div>
-
+                <div className="flex-1 space-y-4 p-5">
                   {/* Food Inclusions */}
                   <div className="space-y-2">
                     <span className="text-[10px] font-bold tracking-widest uppercase text-[#5E332E] flex items-center gap-1.5">
                       <Utensils className="w-3 h-3 text-[#5E332E]" />
                       Food Courses
                     </span>
-                    <ul className="space-y-1.5 text-xs text-[#1E1B18]">
+                    <ul className="space-y-1.5 text-sm text-brochure-ink">
                       {pkg.food.map((f, fIdx) => (
                         <li key={fIdx} className="flex items-start gap-2">
-                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span className="text-brochure-red font-bold">·</span>
                           <span className="leading-snug">{f}</span>
                         </li>
                       ))}
@@ -140,7 +108,7 @@ export default function CorporatePackagesSection() {
                       )}
                       Beverages & Bar
                     </span>
-                    <ul className="space-y-1 text-xs text-[#1E1B18]">
+                    <ul className="space-y-1 text-sm text-brochure-ink">
                       {pkg.beverages.map((b, bIdx) => (
                         <li key={bIdx} className="flex items-start gap-2">
                           <span className="text-[#5E332E] font-bold">✦</span>
@@ -162,10 +130,10 @@ export default function CorporatePackagesSection() {
                   </div>
                 </div>
 
-                <div className="pt-6 mt-4 border-t border-[#5E332E]/10">
+                <div className="px-5 pb-5 pt-1">
                   <Link
                     to="/book"
-                    className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] hover:text-white shadow-md text-xs font-bold tracking-wider uppercase text-center block w-full"
+                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-brochure-red px-3 text-center text-sm font-semibold text-brochure-cream hover:bg-brochure-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brochure-red"
                   >
                     Request Proposal
                   </Link>
@@ -177,7 +145,7 @@ export default function CorporatePackagesSection() {
 
         {/* TAB 2: PACKAGE COMPARISON MATRIX */}
         {activeTab === 'comparison' && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#5E332E]/15 shadow-sm overflow-x-auto">
+          <div role="region" aria-label="Package comparison table" tabIndex={0} className="overflow-x-auto rounded-xl border border-brochure-red/20 bg-white p-4 sm:p-6">
             <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[780px]">
               <thead>
                 <tr className="border-b-2 border-[#5E332E]/20 bg-[#FAF8F5]">
