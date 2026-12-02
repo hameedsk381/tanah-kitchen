@@ -33,13 +33,12 @@ export function CorporatePackagesPreview() {
 
   return (
     <section id="corporate-packages" aria-labelledby="corporate-preview-heading" className="scroll-mt-28 bg-brochure-cream text-brochure-ink">
-      <div className="mx-auto grid max-w-7xl items-center gap-6 px-6 py-9 sm:px-8 md:grid-cols-[1fr_1fr] md:py-12">
+      <div className="mx-auto flex max-w-7xl flex-col items-start gap-5 px-6 py-9 sm:px-8 md:flex-row md:items-center md:justify-between md:py-12">
         <div>
           <h2 id="corporate-preview-heading" className="font-display text-2xl font-bold leading-tight sm:text-4xl">{title}</h2>
           <p className="mt-3 text-base">{terms.minimumGuarantee}</p>
-          <Link to="/packages" className={`mt-5 ${primaryAction}`}>Explore corporate packages</Link>
         </div>
-        <img src="/assets/corporate-dining.webp" alt="A selection of Tanah dishes on the table" width="960" height="840" loading="lazy" decoding="async" className="h-40 w-full object-cover sm:h-52" />
+        <Link to="/packages" className={`shrink-0 ${primaryAction}`}>Explore corporate packages</Link>
       </div>
     </section>
   )
@@ -56,11 +55,11 @@ export default function CorporatePackagesSection() {
   return (
     <section id="corporate-packages" aria-labelledby="corporate-packages-heading" className="bg-[#FBF6EE] text-brochure-ink">
       <div className="bg-brochure-red text-brochure-cream">
-        <div className="mx-auto grid max-w-7xl items-center gap-7 px-6 py-10 sm:px-8 md:grid-cols-[0.9fr_1.1fr] md:gap-10 md:py-14 lg:gap-14">
+        <div className="mx-auto max-w-7xl px-6 py-10 sm:px-8 md:py-14">
           <div>
             <p className="text-sm font-semibold text-brochure-copper">{terms.minimumGuarantee}</p>
-            <h1 id="corporate-packages-heading" className="mt-3 max-w-xl text-balance font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{title}</h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-brochure-cream/90">{tagline}</p>
+            <h1 id="corporate-packages-heading" className="mt-3 max-w-4xl text-balance font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{title}</h1>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-brochure-cream/90">{tagline}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#package-options" className="inline-flex min-h-11 items-center rounded-lg bg-brochure-cream px-4 py-2 text-sm font-semibold text-brochure-ink hover:bg-white">
                 View packages &amp; prices
@@ -69,10 +68,6 @@ export default function CorporatePackagesSection() {
                 <Phone size={16} aria-hidden="true" /> Call the events team
               </a>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:gap-4">
-            <img src="/assets/corporate-dining.webp" alt="A selection of Tanah dishes on the table" width="960" height="840" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover" />
-            <img src="/assets/corporate-cocktail.webp" alt="A Tanah cocktail being garnished at the bar" width="960" height="840" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover" />
           </div>
         </div>
       </div>

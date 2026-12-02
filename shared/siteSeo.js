@@ -24,7 +24,7 @@ export const PUBLIC_PAGES = {
     title: 'Corporate Dining Packages | Tanah Kitchen & Bar',
     heading: 'Corporate dining packages in Gachibowli',
     description: 'Compare corporate dining packages, prices, food and drink options, and booking terms at Tanah Kitchen & Bar in Gachibowli, Hyderabad.',
-    image: '/assets/corporate-dining.webp'
+    image: '/assets/Tanha%20Ambiance/Ambiance-25.webp'
   },
   '/contact': {
     title: 'Hours & Directions | Tanah Kitchen & Bar, Gachibowli',
