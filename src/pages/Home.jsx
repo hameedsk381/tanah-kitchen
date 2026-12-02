@@ -216,6 +216,13 @@ export default function Home() {
             >
               Explore Our Menu
             </a>
+            <a
+              href="/packages"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm px-2 text-sm font-semibold text-brochure-cream underline decoration-brochure-copper underline-offset-4 hover:text-brochure-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brochure-copper"
+            >
+              Corporate packages
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </a>
           </div>
 
           {/* Quick Highlights Bar */}
