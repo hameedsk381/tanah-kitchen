@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useId } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
@@ -26,7 +27,9 @@ import {
   KeyRound,
   Eye,
   EyeOff,
-  CalendarCheck
+  CalendarCheck,
+  ExternalLink,
+  BriefcaseBusiness
 } from 'lucide-react'
 import AdminReservations from '../components/AdminReservations'
 import { useMenu } from '../context/MenuContext'
@@ -44,6 +47,15 @@ const ALL_FOOD_IMAGES = Array.from({ length: 54 }, (_, i) => ({
   name: `Photo #${i + 1}`,
   isCustom: false
 }))
+
+const ADMIN_SECTIONS = [
+  { id: 'reservations', label: 'Reservations', icon: CalendarCheck, description: 'Review guest requests and update their status.' },
+  { id: 'menu', label: 'Food menu', icon: Utensils, description: 'Manage dishes, prices, and dietary labels.' },
+  { id: 'corporate', label: 'Corporate packages', icon: BriefcaseBusiness, description: 'Edit package prices, inclusions, and booking terms.' },
+  { id: 'bento', label: 'Featured dishes', icon: LayoutGrid, description: 'Choose the dishes shown on the homepage.' },
+  { id: 'gallery', label: 'Gallery', icon: Images, description: 'Organize the photos guests see on the website.' },
+  { id: 'cms', label: 'Website settings', icon: Settings, description: 'Manage contact details, booking times, and categories.' }
+]
 
 const DISHES_PER_PAGE = 12
 const PHOTOS_PER_PAGE = 8
@@ -114,7 +126,16 @@ export default function AdminMenu() {
   const [rememberMe, setRememberMe] = useState(true)
 
   // Studio Top Tabs: 'bento' | 'menu' | 'gallery'
-  const [activeTab, setActiveTab] = useState('bento')
+  const [params, setParams] = useSearchParams()
+  const section = ADMIN_SECTIONS.find(({ id }) => id === params.get('section')) || ADMIN_SECTIONS[0]
+  const activeTab = section.id
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const setActiveTab = (id) => {
+    if (id === activeTab) return
+    if (hasUnsavedChanges && !window.confirm('Leave this section and discard unsaved changes?')) return
+    setHasUnsavedChanges(false)
+    setParams({ section: id })
+  }
 
   // Menu Search & Filter
   const [searchQuery, setSearchQuery] = useState('')
@@ -252,6 +273,8 @@ export default function AdminMenu() {
 
   // Handle Logout
   const handleLogout = () => {
+    if (hasUnsavedChanges && !window.confirm('Sign out and discard unsaved changes?')) return
+    setHasUnsavedChanges(false)
     setAuthToken('')
     setAdminUser(null)
     localStorage.removeItem('tanah_admin_token')
@@ -445,14 +468,14 @@ export default function AdminMenu() {
             />
             <div>
               <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-[#5E332E] block">
-                ✦ TANAH RESTAURANT STUDIO ✦
+                Tanah Kitchen &amp; Bar
               </span>
               <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-[#5E332E] mt-1">
-                Admin Authentication
+                Staff sign-in
               </h1>
             </div>
             <p className="text-xs text-[#1E1B18]/70 max-w-xs font-light leading-relaxed">
-              Enter your management credentials to access the live Bento Grid and Menu Studio.
+              Sign in to manage reservations and website content.
             </p>
           </div>
 
@@ -461,17 +484,18 @@ export default function AdminMenu() {
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
+              role="alert"
               className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"
             >
-              ⚠️ {loginError}
+              {loginError}
             </motion.div>
           )}
 
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                Admin Username or Email
+              <label htmlFor="admin-username" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+                Username or email
               </label>
               <div className="relative">
                 <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#1E1B18]/40" />
@@ -480,14 +504,15 @@ export default function AdminMenu() {
                   required
                   value={loginForm.username}
                   onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
-                  placeholder="admin"
+                  id="admin-username"
+                  autoComplete="username"
                   className="w-full pl-10 pr-4 py-2.5 bg-[#FAF8F5] rounded-xl border border-[#5E332E]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#5E332E]/30"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
+              <label htmlFor="admin-password" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -497,12 +522,14 @@ export default function AdminMenu() {
                   required
                   value={loginForm.password}
                   onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                  placeholder="••••••••"
+                  id="admin-password"
+                  autoComplete="current-password"
                   className="w-full pl-10 pr-10 py-2.5 bg-[#FAF8F5] rounded-xl border border-[#5E332E]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#5E332E]/30"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#1E1B18]/40 hover:text-[#5E332E]"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -528,9 +555,10 @@ export default function AdminMenu() {
               className="w-full py-3 rounded-xl bg-[#5E332E] hover:bg-[#1E1B18] text-[#E5E2DC] text-xs font-bold uppercase tracking-widest shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               <Lock className="w-4 h-4" />
-              <span>{isLoggingIn ? 'Verifying Credentials...' : 'Unlock Admin Studio'}</span>
+              <span>{isLoggingIn ? 'Signing in…' : 'Sign in'}</span>
             </button>
           </form>
+          <Link to="/" className="block text-center text-sm font-semibold text-[#5E332E] underline">Back to website</Link>
         </motion.div>
       </main>
     )
@@ -538,7 +566,7 @@ export default function AdminMenu() {
 
   // ── AUTHENTICATED: RENDER FULL ADMIN STUDIO ──
   return (
-    <main className="min-h-screen bg-[#FAF8F5] text-[#1E1B18] pt-28 pb-20 font-body">
+    <main className="min-h-screen bg-[#F5F2EE] text-[#1E1B18] pb-12 font-body">
 
       {/* Toast Notification */}
       <AnimatePresence>
@@ -547,7 +575,8 @@ export default function AdminMenu() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed top-24 right-6 z-50 bg-[#5E332E] text-[#E5E2DC] px-5 py-3 rounded-2xl shadow-2xl border border-[#E5E2DC]/30 text-xs font-bold flex items-center gap-2"
+            role="status"
+            className="fixed top-20 right-4 max-w-[calc(100%-2rem)] z-50 bg-[#5E332E] text-[#E5E2DC] px-5 py-3 rounded-2xl shadow-2xl border border-[#E5E2DC]/30 text-xs font-bold flex items-center gap-2"
           >
             <Sparkles className="w-4 h-4" />
             <span>{visibleToast}</span>
@@ -555,85 +584,44 @@ export default function AdminMenu() {
         )}
       </AnimatePresence>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        {/* Studio Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 sm:p-8 rounded-3xl border border-[#5E332E]/15 shadow-sm">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-[#5E332E] text-[#E5E2DC]">
-                ✦ STUDIO CONTROL ✦
-              </span>
-              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                MongoDB Live
-              </span>
-              <span className="text-xs font-semibold text-[#5E332E] bg-[#5E332E]/10 px-2.5 py-0.5 rounded-full">
-                👤 {adminUser?.username || 'admin'} ({adminUser?.role || 'Super Admin'})
-              </span>
-            </div>
-            <h1 className="font-display font-extrabold text-2xl sm:text-4xl text-[#5E332E]">
-              Visual Content &amp; Bento Studio
-            </h1>
-            <p className="text-xs sm:text-sm text-[#1E1B18]/80 max-w-xl font-light">
-              Upload custom photos, customize Home Page Bento Grid tiles, reassign gallery photo categories, and manage seasonal menu dishes.
-            </p>
+      <header className="border-b border-[#5E332E]/15 bg-white">
+        <div className="mx-auto flex max-w-[100rem] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <div>
+            <p className="font-semibold text-[#5E332E]">Tanah Admin</p>
+            <p className="text-xs text-[#1E1B18]/70">{adminUser?.username || 'Staff'}</p>
           </div>
-
-          {/* Studio Navigation Tabs & Sign Out */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 bg-[#FAF8F5] p-1.5 rounded-2xl border border-[#5E332E]/15">
-              <button
-                onClick={() => setActiveTab('bento')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${ activeTab === 'bento' ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'text-[#1E1B18]/70 hover:text-[#5E332E]' }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>Bento Grid</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('menu')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${ activeTab === 'menu' ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'text-[#1E1B18]/70 hover:text-[#5E332E]' }`}
-              >
-                <Utensils className="w-3.5 h-3.5" />
-                <span>Full Menu</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('gallery')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${ activeTab === 'gallery' ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'text-[#1E1B18]/70 hover:text-[#5E332E]' }`}
-              >
-                <Images className="w-3.5 h-3.5" />
-                <span>Gallery</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('reservations')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${ activeTab === 'reservations' ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'text-[#1E1B18]/70 hover:text-[#5E332E]' }`}
-              >
-                <CalendarCheck className="w-3.5 h-3.5" />
-                <span>Reservations</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('cms')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 ${ activeTab === 'cms' ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'text-[#1E1B18]/70 hover:text-[#5E332E]' }`}
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>CMS Data</span>
-              </button>
-            </div>
-
-            <button
-              onClick={handleLogout}
-              className="px-3.5 py-2.5 rounded-2xl bg-white border border-red-200 hover:bg-red-50 text-red-600 text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
-              title="Sign Out"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Logout</span>
+          <div className="flex items-center gap-2">
+            <Link to="/" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-[#F5F2EE]">
+              <ExternalLink size={16} aria-hidden="true" /> View website
+            </Link>
+            <button type="button" onClick={handleLogout} className="flex min-h-11 items-center gap-2 rounded-lg border border-[#5E332E]/20 px-3 text-sm font-semibold hover:bg-[#F5F2EE]">
+              <LogOut size={16} aria-hidden="true" /> Sign out
             </button>
           </div>
         </div>
+      </header>
+
+      <div className="mx-auto grid max-w-[100rem] items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8 lg:py-8">
+        <nav aria-label="Admin sections" className="grid grid-cols-2 gap-1 rounded-xl border border-[#5E332E]/15 bg-white p-2 sm:grid-cols-3 lg:sticky lg:top-6 lg:grid-cols-1">
+          {ADMIN_SECTIONS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={activeTab === id ? 'page' : undefined}
+              onClick={() => setActiveTab(id)}
+              className={`flex min-h-11 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E332E] ${activeTab === id ? 'bg-[#5E332E] text-white' : 'text-[#1E1B18] hover:bg-[#F5F2EE]'}`}
+            >
+              <Icon size={17} className="shrink-0" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="min-w-0 space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[#5E332E] sm:text-4xl">{section.label}</h1>
+            <p className="mt-2 text-sm text-[#1E1B18]/75">{section.description}</p>
+          </div>
 
         {/* ═══════════════════════════════════════════════════════════════
             TAB 1: HOME BENTO GRID MANAGER
@@ -1185,6 +1173,11 @@ export default function AdminMenu() {
           </div>
         )}
 
+          {(activeTab === 'corporate' || activeTab === 'cms') && (
+            <CmsEditor key={activeTab} corporateOnly={activeTab === 'corporate'} onDirtyChange={setHasUnsavedChanges} />
+          )}
+          {activeTab === 'reservations' && <AdminReservations />}
+        </div>
       </div>
 
       {/* ── BENTO SLOT EDIT MODAL ── */}
@@ -2063,13 +2056,6 @@ export default function AdminMenu() {
         )}
       </AnimatePresence>
 
-      {/* CMS DATA TAB */}
-      {activeTab === 'cms' && (
-        <CmsEditor />
-      )}
-
-      {activeTab === 'reservations' && <AdminReservations />}
-
     </main>
   )
 }
@@ -2103,6 +2089,7 @@ const DEFAULT_CMS_TEMPLATES = {
 }
 
 function DynamicJsonForm({ data, onChange, nested = false }) {
+  const fieldPrefix = useId()
   if (typeof data !== 'object' || data === null) {
     return <div className="text-red-500 text-xs p-4 bg-red-50 rounded-xl">Data is not a JSON object. Please switch to Code View.</div>
   }
@@ -2120,18 +2107,22 @@ function DynamicJsonForm({ data, onChange, nested = false }) {
   return (
     <div className="space-y-5 p-2">
       {Object.entries(data).map(([k, v]) => {
+         const fieldId = `${fieldPrefix}-${k}`
+         const label = k === 'price' ? 'Price (INR, before taxes)' : k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase())
          if (typeof v === 'string' || typeof v === 'number') {
            return (
              <div key={k} className="flex flex-col gap-1.5">
-               <label className="text-xs font-bold text-[#5E332E] tracking-wider uppercase">{k}</label>
+               <label htmlFor={fieldId} className="text-sm font-semibold text-[#5E332E]">{label}</label>
                {typeof v === 'string' && v.length > 50 ? (
-                 <textarea 
+                 <textarea
+                   id={fieldId}
                    value={v} 
                    onChange={e => handleChange(k, e.target.value)} 
                    className="p-3 rounded-xl border border-[#5E332E]/20 text-sm w-full bg-white focus:outline-none focus:border-[#5E332E]/50 resize-y min-h-[80px]"
                  />
                ) : (
-                 <input 
+                 <input
+                   id={fieldId}
                    type={typeof v === 'number' ? 'number' : 'text'}
                    value={v} 
                    onChange={e => handleChange(k, typeof v === 'number' ? Number(e.target.value) : e.target.value)} 
@@ -2143,18 +2134,19 @@ function DynamicJsonForm({ data, onChange, nested = false }) {
          } else if (Array.isArray(v) && (v.length === 0 || v.every(item => typeof item === 'string'))) {
            return (
              <div key={k} className="flex flex-col gap-2 p-4 bg-[#5E332E]/5 rounded-2xl border border-[#5E332E]/10">
-               <label className="text-xs font-bold text-[#5E332E] tracking-wider uppercase">{k} (List)</label>
+               <label className="text-xs font-bold text-[#5E332E] tracking-wider uppercase">{label}</label>
                {v.map((item, idx) => (
                  <div key={idx} className="flex items-center gap-2">
                    <input 
-                     type="text" 
+                     type="text"
+                     aria-label={`${label} ${idx + 1}`}
                      value={item} 
                      onChange={e => {
                        const newArr = [...v];
                        newArr[idx] = e.target.value;
                        handleChange(k, newArr);
                      }}
-                     className="flex-1 p-2.5 rounded-xl border border-[#5E332E]/20 text-sm bg-white focus:outline-none"
+                     className="min-w-0 flex-1 p-2.5 rounded-xl border border-[#5E332E]/20 text-sm bg-white focus:outline-none"
                    />
                    <button onClick={() => {
                      const newArr = v.filter((_, i) => i !== idx);
@@ -2172,15 +2164,15 @@ function DynamicJsonForm({ data, onChange, nested = false }) {
          } else if (typeof v === 'boolean') {
            return (
              <div key={k} className="flex items-center gap-3 p-2">
-               <input type="checkbox" checked={v} onChange={e => handleChange(k, e.target.checked)} className="w-5 h-5 accent-[#5E332E]" />
-               <label className="text-sm font-bold text-[#5E332E]">{k}</label>
+               <input id={fieldId} type="checkbox" checked={v} onChange={e => handleChange(k, e.target.checked)} className="w-5 h-5 accent-[#5E332E]" />
+               <label htmlFor={fieldId} className="text-sm font-bold text-[#5E332E]">{label}</label>
              </div>
            )
          } else if (nested && v && typeof v === 'object') {
            return (
              <details key={k} className="rounded-xl border border-[#5E332E]/15 p-3">
                <summary className="cursor-pointer text-sm font-semibold">
-                 {Array.isArray(data) ? v.name || v.id || v.item || `Item ${Number(k) + 1}` : k}
+                 {Array.isArray(data) ? v.name || v.id || v.item || `Item ${Number(k) + 1}` : label}
                </summary>
                <DynamicJsonForm data={v} nested onChange={(value) => handleChange(k, value)} />
              </details>
@@ -2198,59 +2190,63 @@ function DynamicJsonForm({ data, onChange, nested = false }) {
   )
 }
 
-function CmsEditor() {
+const SETTINGS_LABELS = {
+  contact: 'Contact information',
+  'booking-config': 'Booking times',
+  'menu-config': 'Menu headings',
+  'menu-categories': 'Menu categories',
+  'gallery-categories': 'Gallery categories'
+}
+
+function CmsEditor({ corporateOnly, onDirtyChange }) {
   const { setCorporatePackages } = useSiteContent()
-  const keys = Object.keys(DEFAULT_CMS_TEMPLATES)
-  const [selectedKey, setSelectedKey] = useState('contact')
-  const [draft, setDraft] = useState({ key: null, text: '' })
-  const isLoading = draft.key !== selectedKey
-  const dataStr = isLoading ? '' : draft.text
-  const setDataStr = (text) => setDraft({ key: selectedKey, text })
-  const [saveStatus, setSaveStatus] = useState('')
-  const [viewMode, setViewMode] = useState('form') // 'form' or 'code'
+  const [selectedKey, setSelectedKey] = useState(corporateOnly ? CORPORATE_PACKAGES_KEY : 'contact')
+  const [draft, setDraft] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [reload, setReload] = useState(0)
+  const [saveState, setSaveState] = useState({ kind: 'idle', message: '' })
+  const [viewMode, setViewMode] = useState('form')
+  const loaded = draft?.key === selectedKey
+  const dataStr = loaded ? draft.text : ''
+  const dirty = loaded && draft.text !== draft.saved
+  const saving = saveState.kind === 'saving'
 
   useEffect(() => {
     const controller = new AbortController()
     fetch(`/api/content/${selectedKey}`, { signal: controller.signal })
       .then((res) => {
-        if (!res.ok) throw new Error('Failed to load content')
+        if (!res.ok) throw new Error('Could not load data. Please try again.')
         return res.json()
       })
       .then((data) => {
         if (controller.signal.aborted) return
         const content = Object.keys(data || {}).length ? data : DEFAULT_CMS_TEMPLATES[selectedKey]
-        setDraft({ key: selectedKey, text: JSON.stringify(content || {}, null, 2) })
+        const text = JSON.stringify(content, null, 2)
+        setDraft({ key: selectedKey, text, saved: text })
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setSaveStatus(error.message)
+        if (!controller.signal.aborted) setLoadError(error.message)
       })
     return () => controller.abort()
-  }, [selectedKey])
+  }, [selectedKey, reload])
 
-  const handleSave = async () => {
-    if (isLoading) return
-    try {
-      setSaveStatus('Saving...')
-      let parsed = {}
-      if (dataStr.trim()) {
-        parsed = JSON.parse(dataStr)
-      }
-      const res = await fetch(`/api/content/${selectedKey}`, {
-        method: 'PUT',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(parsed)
-      })
-      const response = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(response.error || 'Failed to save')
-      if (selectedKey === CORPORATE_PACKAGES_KEY) setCorporatePackages(response.data)
-      setSaveStatus('Saved successfully!')
-      setTimeout(() => setSaveStatus(''), 3000)
-    } catch (err) {
-      setSaveStatus(`Error: ${err.message}`)
+  useEffect(() => {
+    if (!dirty) return
+    const warnOnExit = (event) => {
+      event.preventDefault()
+      event.returnValue = ''
     }
+    window.addEventListener('beforeunload', warnOnExit)
+    return () => window.removeEventListener('beforeunload', warnOnExit)
+  }, [dirty])
+
+  const setDataStr = (text) => {
+    setDraft((previous) => ({ ...previous, text }))
+    onDirtyChange(text !== draft.saved)
+    setSaveState({ kind: 'idle', message: '' })
   }
 
-  let parsedData = {}
+  let parsedData
   let parseError = false
   try {
     parsedData = JSON.parse(dataStr || '{}')
@@ -2258,111 +2254,83 @@ function CmsEditor() {
     parseError = true
   }
 
+  const handleSave = async () => {
+    if (!loaded || !dirty || saving || parseError) return
+    setSaveState({ kind: 'saving', message: 'Saving…' })
+    try {
+      const res = await fetch(`/api/content/${selectedKey}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(parsedData)
+      })
+      const response = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(response.error || 'Could not save changes.')
+      if (selectedKey === CORPORATE_PACKAGES_KEY) setCorporatePackages(response.data)
+      setDraft({ key: selectedKey, text: dataStr, saved: dataStr })
+      onDirtyChange(false)
+      setSaveState({ kind: 'success', message: 'Saved successfully.' })
+    } catch (error) {
+      setSaveState({ kind: 'error', message: error.message })
+    }
+  }
+
+  const switchSetting = (key) => {
+    if (key === selectedKey || saving) return
+    if (dirty && !window.confirm('Switch settings and discard unsaved changes?')) return
+    onDirtyChange(false)
+    setLoadError('')
+    setSaveState({ kind: 'idle', message: '' })
+    setDraft(null)
+    setSelectedKey(key)
+  }
+
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-8 pb-32">
-      <div className="bg-[#FAF8F5] rounded-3xl p-6 sm:p-10 border border-[#5E332E]/10 shadow-sm relative overflow-hidden flex flex-col sm:flex-row gap-8">
-        
-        {/* Keys Sidebar */}
-        <div className="w-full sm:w-64 space-y-2 sm:border-r border-[#5E332E]/10 sm:pr-6 shrink-0">
-          <h2 className="text-xl font-display font-bold text-[#5E332E] mb-6 flex items-center gap-2">
-            <Settings className="w-5 h-5" />
-            Website Data
-          </h2>
-          {keys.map(k => (
-            <button
-              key={k}
-              onClick={() => {
-                if (k === selectedKey) return
-                setDraft({ key: null, text: '' })
-                setSaveStatus('')
-                setSelectedKey(k)
-              }}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition-all ${selectedKey === k ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'hover:bg-[#5E332E]/10 text-[#5E332E]'}`}
-            >
-              {k === CORPORATE_PACKAGES_KEY ? 'Corporate packages' : k}
-            </button>
-          ))}
+    <section aria-label={corporateOnly ? 'Corporate package editor' : 'Settings editor'} className="overflow-clip rounded-xl border border-[#5E332E]/15 bg-white">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#5E332E]/15 bg-white p-4 sm:px-6">
+        {corporateOnly ? (
+          <p className="text-sm text-[#1E1B18]/75">Expand a section to edit its details.</p>
+        ) : (
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            Setting
+            <select className="min-h-11 min-w-0 rounded-lg border border-[#5E332E]/25 bg-white px-2" value={selectedKey} disabled={saving} onChange={(event) => switchSetting(event.target.value)}>
+              {Object.entries(SETTINGS_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" disabled={saving || !loaded} onClick={() => setViewMode(viewMode === 'form' ? 'code' : 'form')} className="min-h-11 rounded-lg border border-[#5E332E]/20 px-3 text-sm font-semibold disabled:opacity-50">
+            {viewMode === 'form' ? 'Edit JSON' : 'Back to form'}
+          </button>
+          <button type="button" onClick={handleSave} disabled={!dirty || saving || parseError} className="min-h-11 rounded-lg bg-[#5E332E] px-4 text-sm font-semibold text-white disabled:opacity-50">
+            {saving ? 'Saving…' : 'Save changes'}
+          </button>
         </div>
-
-        {/* Editor Area */}
-        <div className="flex-1 flex flex-col min-w-0">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
-            <div>
-              <h3 className="font-bold text-[#5E332E] text-lg uppercase tracking-wider">{selectedKey}</h3>
-              <p className="text-xs text-[#1E1B18]/60 mt-1">Manage public configuration for this section.</p>
-            </div>
-            
-            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-              <div className="flex items-center bg-white rounded-xl p-1 border border-[#5E332E]/20 shadow-sm shrink-0">
-                <button
-                  onClick={() => setViewMode('form')}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'form' ? 'bg-[#5E332E] text-white' : 'text-[#5E332E] hover:bg-[#5E332E]/5'}`}
-                >
-                  Form View
-                </button>
-                <button
-                  onClick={() => setViewMode('code')}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'code' ? 'bg-[#5E332E] text-white' : 'text-[#5E332E] hover:bg-[#5E332E]/5'}`}
-                >
-                  Code View
-                </button>
-              </div>
-
-              <div className="flex items-center gap-3 ml-auto">
-                {saveStatus && (
-                  <span className={`text-xs font-bold ${saveStatus.includes('Error') ? 'text-red-500' : 'text-emerald-600'}`}>
-                    {saveStatus}
-                  </span>
-                )}
-                <button
-                  onClick={handleSave}
-                  disabled={isLoading || (viewMode === 'code' && parseError)}
-                  className="px-6 py-2.5 rounded-xl bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] text-sm font-bold uppercase tracking-wider flex items-center gap-2 shadow-md transition-all disabled:opacity-50 shrink-0"
-                >
-                  <Check className="w-4 h-4" />
-                  <span>Save Changes</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex-1 flex flex-col min-h-[500px]">
-            {isLoading ? (
-              <div className="h-64 flex items-center justify-center text-[#5E332E]/50 font-bold">Loading data...</div>
-            ) : viewMode === 'form' ? (
-              <div className="bg-white flex-1 rounded-2xl p-6 border border-[#5E332E]/15 shadow-sm overflow-y-auto">
-                {parseError ? (
-                  <div className="text-red-500 text-sm p-4 bg-red-50 rounded-xl">
-                    Invalid JSON syntax detected. Please fix errors in Code View before using the Form.
-                  </div>
-                ) : (
-                  <DynamicJsonForm 
-                    data={parsedData}
-                    nested={selectedKey === CORPORATE_PACKAGES_KEY}
-                    onChange={newData => setDataStr(JSON.stringify(newData, null, 2))} 
-                  />
-                )}
-              </div>
-            ) : (
-              <div className="flex-1 bg-[#1E1B18] rounded-2xl p-4 overflow-hidden border border-[#5E332E]/20 shadow-inner flex flex-col">
-                <textarea
-                  value={dataStr}
-                  onChange={(e) => setDataStr(e.target.value)}
-                  className="w-full flex-1 bg-transparent text-emerald-400 font-mono text-xs sm:text-sm focus:outline-none resize-none hide-scrollbar min-h-[500px]"
-                  spellCheck={false}
-                />
-              </div>
-            )}
-          </div>
-          
-          {viewMode === 'code' && (
-            <p className="text-[10px] text-[#1E1B18]/50 mt-3 font-mono">
-              Ensure the format is valid JSON before saving. Invalid JSON will be rejected.
-            </p>
-          )}
-        </div>
-
+        {(saveState.message || dirty) && (
+          <p role={saveState.kind === 'error' ? 'alert' : 'status'} className={`w-full text-sm ${saveState.kind === 'error' ? 'text-red-700' : 'text-[#1E1B18]/75'}`}>
+            {saveState.message || 'Unsaved changes'}
+          </p>
+        )}
       </div>
-    </div>
+
+      <div className="p-4 sm:p-6">
+        {loadError ? (
+          <div className="space-y-3">
+            <p role="alert" className="text-sm text-red-700">{loadError}</p>
+            <button type="button" onClick={() => { setLoadError(''); setReload((count) => count + 1) }} className="min-h-11 rounded-lg border px-4 text-sm font-semibold">Try again</button>
+          </div>
+        ) : !loaded ? (
+          <p role="status" className="text-sm text-[#1E1B18]/75">Loading settings…</p>
+        ) : (
+          <fieldset disabled={saving} className="min-w-0">
+            {parseError && <p role="alert" className="mb-3 text-sm text-red-700">Fix the JSON syntax before saving.</p>}
+            {viewMode === 'code' || parseError ? (
+              <textarea aria-label="Content JSON" value={dataStr} onChange={(event) => setDataStr(event.target.value)} className="min-h-96 w-full rounded-xl bg-[#1E1B18] p-4 font-mono text-sm text-white" spellCheck={false} />
+            ) : (
+              <DynamicJsonForm data={parsedData} nested={corporateOnly} onChange={(data) => setDataStr(JSON.stringify(data, null, 2))} />
+            )}
+          </fieldset>
+        )}
+      </div>
+    </section>
   )
 }

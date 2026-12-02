@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter as Router, Link, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Link, Routes, Route, Outlet } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { MenuProvider } from './context/MenuContext'
 import { SiteContentProvider } from './context/SiteContentContext'
@@ -48,6 +48,17 @@ function NotFound() {
   )
 }
 
+function PublicLayout() {
+  return (
+    <>
+      <Navbar />
+      <Outlet />
+      <Footer />
+      <FloatingActionBar />
+    </>
+  )
+}
+
 function App() {
   return (
     <HelmetProvider>
@@ -56,28 +67,27 @@ function App() {
           <Router>
             <SEO />
             <div className="flex flex-col min-h-screen bg-bg-primary text-text-dark">
-              <Navbar />
               <Suspense fallback={<PageLoader />}>
                 <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/about" element={<AboutUs />} />
-                  <Route path="/menu" element={<Menu />} />
-                  <Route path="/gallery" element={<Gallery />} />
-                  <Route path="/book" element={<Book />} />
-                  <Route path="/packages" element={<Packages />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                  <Route path="/privacy" element={<PrivacyPolicy />} />
-                  <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
-                  <Route path="/terms" element={<TermsAndConditions />} />
                   <Route path="/admin" element={<AdminMenu />} />
                   <Route path="/admin/menu" element={<AdminMenu />} />
                   <Route path="/menu-manager" element={<AdminMenu />} />
-                  <Route path="*" element={<NotFound />} />
+                  <Route element={<PublicLayout />}>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/about" element={<AboutUs />} />
+                    <Route path="/menu" element={<Menu />} />
+                    <Route path="/gallery" element={<Gallery />} />
+                    <Route path="/book" element={<Book />} />
+                    <Route path="/packages" element={<Packages />} />
+                    <Route path="/contact" element={<Contact />} />
+                    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                    <Route path="/privacy" element={<PrivacyPolicy />} />
+                    <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+                    <Route path="/terms" element={<TermsAndConditions />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Route>
                 </Routes>
               </Suspense>
-              <Footer />
-              <FloatingActionBar />
             </div>
           </Router>
         </MenuProvider>

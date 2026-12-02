@@ -205,11 +205,11 @@ export default function Menu() {
     <div className="min-h-screen bg-[#FAF8F5] text-[#1E1B18] pt-24 font-body">
       
       {/* 1. Page Header with Food/Liquid Switcher */}
-      <section className="section-dark bg-[#5E332E] relative py-20 md:py-24 text-center border-b border-[#E5E2DC]/15">
+      <section className="section-dark bg-[#5E332E] relative py-8 md:py-12 text-center border-b border-[#E5E2DC]/15">
         <div className="relative z-10 px-8 max-width-container mx-auto">
           
           {/* Main Menu Type Selector */}
-          <div className="flex justify-center mb-8">
+          <div className="flex justify-center mb-5">
             <div className="inline-flex rounded-full border border-white/20 p-1.5 bg-black/30 backdrop-blur-md shadow-lg">
               <button
                 onClick={() => setMenuType('food')}
@@ -227,32 +227,9 @@ export default function Menu() {
           </div>
 
           {menuType === 'food' ? (
-            <>
-              <div className="mb-3 flex justify-center">
-                <img
-                  src="/assets/logos/logo-wordmark-light.png"
-                  alt="Tanah Kitchen & Bar"
-                  className="h-8 md:h-10 w-auto object-contain opacity-95"
-                />
-              </div>
-              <div className="mb-4">
-                <span className="wp-badge wp-badge-gold">
-                  GASTRONOMY CATALOG
-                </span>
-              </div>
-              <h1
-                className="font-display font-extrabold leading-tight text-[#E5E2DC] mb-4"
-                style={{ fontSize: 'clamp(2.4rem, 5.5vw, 4.5rem)' }}
-              >
-                <span className="sr-only">Food menu at Tanah Kitchen &amp; Bar, Gachibowli: </span>
-                A Symphony of Global &amp; <br />
-                <span className="font-normal text-[#E5E2DC]">Regional Flavors</span>
-              </h1>
-              <div className="w-20 h-[2px] bg-[#E5E2DC]/60 mx-auto rounded-full mb-4" />
-              <p className="text-sm md:text-base font-light max-w-2xl mx-auto text-[#FAF8F5]/90 leading-relaxed font-body">
-                Crafted with fresh ingredients, bold spices, and culinary artistry—our menu spans regional heritage to international favorites.
-              </p>
-            </>
+            <h1 className="font-display text-3xl font-extrabold text-light-cream md:text-5xl">
+              Food Menu
+            </h1>
           ) : (
             <>
               <div className="mb-3 flex justify-center">
@@ -283,11 +260,80 @@ export default function Menu() {
         </div>
       </section>
 
+      {menuType === 'food' && (
+        <section aria-label="Find a dish" className="wp-container py-6">
+          <div className="space-y-4 border-b border-[#5E332E]/10 pb-6">
+            {/* Search Input */}
+            <div className="relative w-full max-w-xl">
+              <input
+                type="search"
+                aria-label="Search dishes"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search dishes..."
+                className="wp-form-input min-h-11 text-base pr-10"
+                maxLength={50}
+              />
+              <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E332E]/60" />
+            </div>
+            {/* Category selection */}
+            <div role="group" aria-label="Dish categories">
+              <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar py-1">
+                {availableCategories.map((cat) => {
+                  const isActive = selectedCategory === cat
+                  const count = categoryCounts[cat] || 0
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      aria-pressed={isActive}
+                      className={`px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase cursor-pointer transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${ isActive ? 'bg-[#5E332E] text-[#E5E2DC] shadow-sm' : 'bg-white text-[#1E1B18] border border-[#5E332E]/15 hover:border-[#5E332E]/40' }`}
+                    >
+                      <span>{cat}</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${ isActive ? 'bg-[#E5E2DC]/30 text-[#E5E2DC]' : 'bg-[#5E332E]/10 text-[#5E332E]' }`}>
+                        {count}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Dietary Quick Filter Row */}
+            <div role="group" aria-label="Dietary filters" className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E332E]/60 mr-1 flex-shrink-0">
+                Filter:
+              </span>
+              {[
+                { id: 'all', label: 'All Items', count: (categoryCounts._vegTotal || 0) + (categoryCounts._nvTotal || 0) },
+                { id: 'veg', label: '🟢 Veg Only', count: categoryCounts._vegTotal || 0 },
+                { id: 'non-veg', label: '🔴 Non-Veg', count: categoryCounts._nvTotal || 0 },
+                { id: 'special', label: '✦ Chef Specials', count: categoryCounts._specialTotal || 0 },
+              ].map((btn) => (
+                <button
+                  key={btn.id}
+                  onClick={() => handleDietaryFilterChange(btn.id)}
+                  aria-pressed={dietaryFilter === btn.id}
+                  className={`min-h-11 px-3 py-1 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 cursor-pointer flex-shrink-0 border flex items-center gap-1.5 ${
+                    dietaryFilter === btn.id
+                      ? 'bg-[#5E332E] text-[#E5E2DC] border-[#5E332E] shadow-xs'
+                      : 'bg-white text-[#1E1B18]/70 border-[#5E332E]/15 hover:border-[#5E332E]/40'
+                  }`}
+                >
+                  <span>{btn.label}</span>
+                  <span className="text-[10px] opacity-75">({btn.count})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {menuType === 'food' ? (
         /* ==========================================
            FOOD MENU SECTION (Clean Card Architecture)
            ========================================== */
-        <section className="wp-section bg-[#FAF8F5] text-[#1E1B18]">
+        <section className="bg-[#FAF8F5] pb-16 text-[#1E1B18]">
           <div className="wp-container">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
               
@@ -295,7 +341,7 @@ export default function Menu() {
               <div className="lg:col-span-7 space-y-8 w-full">
                 
                 {/* CHEF'S SIGNATURE HIGHLIGHTS */}
-                {selectedCategory === 'All' && dietaryFilter === 'all' && (
+                {selectedCategory === 'All' && dietaryFilter === 'all' && !searchQuery.trim() && trendingItems.length > 0 && (
                   <div className="space-y-4 text-left">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -343,70 +389,6 @@ export default function Menu() {
                     </div>
                   </div>
                 )}
-
-                {/* Filters and Search Bar */}
-                <div className="space-y-4 border-b border-[#5E332E]/10 pb-6">
-                  {/* Category selection */}
-                  <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar py-1">
-                      {availableCategories.map((cat) => {
-                        const isActive = selectedCategory === cat
-                        const count = categoryCounts[cat] || 0
-                        return (
-                          <button
-                            key={cat}
-                            onClick={() => setSelectedCategory(cat)}
-                            className={`px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase cursor-pointer transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${ isActive ? 'bg-[#5E332E] text-[#E5E2DC] shadow-sm' : 'bg-white text-[#1E1B18] border border-[#5E332E]/15 hover:border-[#5E332E]/40' }`}
-                          >
-                            <span>{cat}</span>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${ isActive ? 'bg-[#E5E2DC]/30 text-[#E5E2DC]' : 'bg-[#5E332E]/10 text-[#5E332E]' }`}>
-                              {count}
-                            </span>
-                          </button>
-                        )
-                      })}
-                    </div>
-
-                    {/* Search Input */}
-                    <div className="relative w-full md:w-64 flex-shrink-0">
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search dishes..."
-                        className="wp-form-input text-xs pr-10 py-2.5"
-                        maxLength={50}
-                      />
-                      <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E332E]/60" />
-                    </div>
-                  </div>
-
-                  {/* Dietary Quick Filter Row */}
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E332E]/60 mr-1 flex-shrink-0">
-                      Filter:
-                    </span>
-                    {[
-                      { id: 'all', label: 'All Items', count: (categoryCounts._vegTotal || 0) + (categoryCounts._nvTotal || 0) },
-                      { id: 'veg', label: '🟢 Veg Only', count: categoryCounts._vegTotal || 0 },
-                      { id: 'non-veg', label: '🔴 Non-Veg', count: categoryCounts._nvTotal || 0 },
-                      { id: 'special', label: '✦ Chef Specials', count: categoryCounts._specialTotal || 0 },
-                    ].map((btn) => (
-                      <button
-                        key={btn.id}
-                        onClick={() => handleDietaryFilterChange(btn.id)}
-                        className={`px-3 py-1 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 cursor-pointer flex-shrink-0 border flex items-center gap-1.5 ${
-                          dietaryFilter === btn.id
-                            ? 'bg-[#5E332E] text-[#E5E2DC] border-[#5E332E] shadow-xs'
-                            : 'bg-white text-[#1E1B18]/70 border-[#5E332E]/15 hover:border-[#5E332E]/40'
-                        }`}
-                      >
-                        <span>{btn.label}</span>
-                        <span className="text-[10px] opacity-75">({btn.count})</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
 
                 {/* Items List */}
                 <motion.div layout className="space-y-4">

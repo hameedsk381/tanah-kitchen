@@ -38,3 +38,6 @@ public/video/hero-video.mp4
 
 # Local Uploads
 uploads/
+
+# Local design review artifacts and browser profiles
+/.taste-skill/

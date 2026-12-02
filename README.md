@@ -83,7 +83,7 @@ The included Vercel configuration supports a split deployment: Vercel hosts the 
 
 ## Corporate packages
 
-Edit corporate packages under **Admin Studio → Website Data → Corporate packages**. The website loads saved content from `/api/content/corporate-packages`. The brochure values seed a new database and serve as a fallback if the content API is unavailable. Existing saved content is preserved on startup.
+Edit corporate packages under **Tanah Admin → Corporate packages**. The website loads saved content from `/api/content/corporate-packages`. The brochure values seed a new database and serve as a fallback if the content API is unavailable. Existing saved content is preserved on startup.
 
 ## Data safety
 

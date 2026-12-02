@@ -80,52 +80,16 @@ export default function AboutUs() {
   return (
     <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
 
-      {/* ── 1. Hero Header (WordPress Page Title Banner) ── */}
-      <section className="section-dark relative py-20 lg:py-28 flex items-center justify-center border-b border-light-cream/15">
-        <div className="absolute inset-0 opacity-20 mix-blend-multiply">
-          <img
-            src="/assets/Tanha Ambiance/Ambiance-12.webp"
-            alt="Lush agricultural landscape"
-            className="w-full h-full object-cover filter brightness-75"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1E1B18]/90 via-[#5E332E]/70 to-[#5E332E]/85" />
-
-        <div className="relative z-10 text-center px-6 wp-container">
-          <span className="wp-badge wp-badge-gold mb-4">
-            ✦ THE CHRONICLE ✦
-          </span>
-          <h1
-            className="font-display font-extrabold leading-tight text-[#E5E2DC] mb-4"
-            style={{ fontSize: 'clamp(2.4rem, 5.5vw, 4.5rem)' }}
-          >
-            Grounded in Nature, <br />
-            <span className="font-normal text-[#E5E2DC]">Built for Connection</span>
+      <section className="wp-container grid items-center gap-8 py-8 lg:grid-cols-2 lg:pb-16 lg:pt-20">
+        <div>
+          <h1 className="font-display text-3xl font-extrabold leading-tight text-cherry-mahogany sm:text-5xl">
+            The story of Tanah
           </h1>
-          <div className="w-20 h-[2px] bg-[#E5E2DC]/60 mx-auto rounded-full mt-4" />
+          <p className="mt-5 max-w-xl text-lg leading-relaxed">
+            Tanah takes its cues from the places birds return to for rest. Our dining room and open-air rooftop bring that idea to Gachibowli, with earthy materials and room to gather over a meal.
+          </p>
         </div>
-      </section>
-
-      {/* ── 2. Brand Manifesto Banner (WordPress Callout Block) ── */}
-      <section className="bg-[#4A2420] py-14 border-b border-[#5E332E]/40 text-[#E5E2DC]">
-        <div className="wp-container text-center">
-          <span className="text-[10px] font-bold tracking-[0.4em] uppercase text-[#E5E2DC] block mb-4 font-body">
-            BRAND PHILOSOPHY
-          </span>
-          <blockquote
-            className="font-display text-[#E5E2DC] leading-snug max-w-3xl mx-auto"
-            style={{ fontSize: 'clamp(1.3rem, 2.5vw, 2rem)' }}
-          >
-            "In nature, birds travel thousands of miles, yet always seek a place to rest, reconnect, and belong."
-          </blockquote>
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <span className="h-px w-16 bg-[#E5E2DC]/30" />
-            <span className="text-[#E5E2DC] text-xs tracking-[0.3em] font-body uppercase font-semibold">
-              Tanah Bar &amp; Kitchen · Grounded in Nature
-            </span>
-            <span className="h-px w-16 bg-[#E5E2DC]/30" />
-          </div>
-        </div>
+        <img src="/assets/Tanha Ambiance/Ambiance-12.webp" alt="Interior at Tanah Kitchen & Bar" className="h-56 w-full rounded-2xl object-cover sm:h-80" />
       </section>
 
       {/* ── 3. Our Core Pillars (WordPress 4-Column Card Grid) ── */}

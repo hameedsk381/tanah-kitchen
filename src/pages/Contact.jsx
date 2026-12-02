@@ -50,49 +50,16 @@ export default function Contact() {
   return (
     <main className="flex-grow pt-24 overflow-hidden bg-[#FAF8F5] text-[#1E1B18]">
 
-      {/* ── 1. Page Header (WordPress Banner) ── */}
-      <section className="section-dark relative py-20 lg:py-28 text-center border-b border-light-cream/15 overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-20 mix-blend-multiply">
-          <img
-            src="/assets/Tanha Ambiance/Ambiance-9.webp"
-            alt="Tanah Bar ambience banner"
-            className="w-full h-full object-cover filter brightness-75"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1E1B18]/90 via-[#5E332E]/70 to-[#5E332E]/85" />
-
-        <div className="relative z-10 wp-container">
-          <span className="wp-badge wp-badge-gold mb-4">
-            ✦ GET IN TOUCH ✦
-          </span>
-          <h1
-            className="font-display font-extrabold leading-tight text-[#E5E2DC] mb-4"
-            style={{ fontSize: 'clamp(2.4rem, 6vw, 4.5rem)' }}
-          >
-            <span className="sr-only">Contact, hours and directions for Tanah Kitchen &amp; Bar, Gachibowli: </span>
-            Find Your Way to the Nest
-          </h1>
-          <div className="w-20 h-[2px] bg-[#E5E2DC]/60 mx-auto rounded-full mb-4" />
-          <p className="text-sm md:text-base font-light max-w-xl mx-auto text-[#FAF8F5]/90 leading-relaxed font-body">
-            Conveniently located in Gachibowli with ample valet parking available.
-          </p>
-        </div>
-      </section>
-
-      {/* ── 2. Details & Form Section (WordPress 2-Column Block) ── */}
-      <section className="wp-section bg-[#FAF8F5]">
+      <section className="bg-[#FAF8F5] pb-12 pt-8 lg:pb-16 lg:pt-20">
         <div className="wp-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
             {/* Left Column: Info Coordinates in WordPress Cards */}
             <div className="lg:col-span-5 space-y-6 text-left">
               <div>
-                <span className="wp-badge wp-badge-maroon mb-2">
-                  LOCATION &amp; CONTACTS
-                </span>
-                <h2 className="font-display text-3xl md:text-4xl font-bold text-[#5E332E]">
-                  Tanah Kitchen &amp; Bar
-                </h2>
+                <h1 className="font-display text-3xl font-bold text-cherry-mahogany md:text-5xl">
+                  Visit Tanah Kitchen &amp; Bar
+                </h1>
               </div>
 
               <div className="space-y-3.5">
@@ -102,10 +69,13 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="font-display text-base font-bold text-[#5E332E] mb-1">Address</h4>
-                    <p className="whitespace-pre-line text-xs text-[#1E1B18]/80 font-body leading-relaxed">
+                    <p className="whitespace-pre-line text-sm text-[#1E1B18]/80 font-body leading-relaxed">
                       {contactData.address}
                     </p>
-                    <p className="text-[11px] text-[#5E332E] font-semibold mt-2">✦ Ample valet parking available</p>
+                    <p className="mt-2 text-sm">Valet parking available</p>
+                    <a className="mt-2 inline-flex min-h-11 items-center font-semibold text-cherry-mahogany underline underline-offset-4" href={contactData.directionsUrl} target="_blank" rel="noopener noreferrer">
+                      Get directions
+                    </a>
                   </div>
                 </div>
 
