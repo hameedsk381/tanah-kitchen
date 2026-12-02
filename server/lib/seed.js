@@ -1,3 +1,5 @@
+import { CORPORATE_PACKAGES_KEY } from '../../shared/corporatePackages.js'
+import { corporatePackagesData } from '../../src/data/corporatePackages.js'
 import { replaceCollection } from './replaceCollection.js'
 import fs from 'fs'
 import path from 'path'
@@ -46,6 +48,12 @@ async function setCategories(key, categories, log) {
  * admin deletions are not undone on restart.
  */
 export async function seedDefaults({ dir = DEFAULT_SEED_DIR, onlyIfEmpty = false, log = console.log } = {}) {
+  await Content.updateOne(
+    { key: CORPORATE_PACKAGES_KEY },
+    { $setOnInsert: { data: corporatePackagesData } },
+    { upsert: true }
+  )
+
   const menu = readSeed(dir, 'menu.json')
   if (menu) {
     await addMissing('Menu items', MenuItem, menu.items, (d) => ({ id: d.id }), onlyIfEmpty, log)

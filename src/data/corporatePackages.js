@@ -1,6 +1,6 @@
 export const corporatePackagesData = {
-  title: "TANAH Corporate Packages",
-  tagline: "Tailored Rooftop Gastronomy & Executive Celebrations in Gachibowli",
+  title: "Customized Corporate Packages",
+  tagline: "Our curated packages take care of every detail, from multi-course farm-to-table menus to dedicated team co-ordinators and high-end presentation configurations.",
   contact: {
     venue: "TANAH Kitchen & Bar",
     phone: "+91 89777 30291",
@@ -134,7 +134,6 @@ export const corporatePackagesData = {
   comparisonTable: [
     {
       id: "the-frame",
-      name: "The Frame",
       vegStarters: "2 Veg",
       nonVegStarters: "2 Non-Veg (1 Chk + 1 Fish)",
       vegMains: "2",
@@ -144,7 +143,6 @@ export const corporatePackagesData = {
     },
     {
       id: "homegrown",
-      name: "Homegrown",
       vegStarters: "3 Veg",
       nonVegStarters: "2 Non-Veg (1 Chk + 1 Fish)",
       vegMains: "3",
@@ -154,7 +152,6 @@ export const corporatePackagesData = {
     },
     {
       id: "forbidden-hour",
-      name: "Forbidden Hour",
       vegStarters: "3 Veg",
       nonVegStarters: "3 Non-Veg (1 Chk + 1 Fish + 1 Prawn)",
       vegMains: "3",
@@ -164,7 +161,6 @@ export const corporatePackagesData = {
     },
     {
       id: "the-aristocrat",
-      name: "The Aristocrat",
       vegStarters: "3 Veg",
       nonVegStarters: "3 Non-Veg (1 Chk + 1 Fish + 1 Prawn/Mutton)",
       vegMains: "3",

@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { DEFAULT_BOOKING_CONFIG, normalizeBookingConfig } from '../../shared/booking.js'
+import { CORPORATE_PACKAGES_KEY, validateCorporatePackages } from '../../shared/corporatePackages.js'
+import { corporatePackagesData } from '../data/corporatePackages.js'
 import defaultContact from '../data/contact.json'
 
 const SiteContentContext = createContext(null)
@@ -21,6 +23,7 @@ function normalizeContact(content) {
 export function SiteContentProvider({ children }) {
   const [contact, setContact] = useState(defaultContact)
   const [bookingConfig, setBookingConfig] = useState(DEFAULT_BOOKING_CONFIG)
+  const [corporatePackages, setCorporatePackages] = useState(corporatePackagesData)
 
   useEffect(() => {
     let active = true
@@ -43,6 +46,19 @@ export function SiteContentProvider({ children }) {
     }
   }, [])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`/api/content/${CORPORATE_PACKAGES_KEY}`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((content) => {
+        if (!controller.signal.aborted && !validateCorporatePackages(content)) {
+          setCorporatePackages((current) => current === corporatePackagesData ? content : current)
+        }
+      })
+      .catch(() => { /* Keep brochure defaults while the CMS is unavailable. */ })
+    return () => controller.abort()
+  }, [])
+
   const bookingTimeSlots = useMemo(() => [
     ...bookingConfig.lunchSlots.map((slot) => ({ slot, period: 'Lunch' })),
     ...bookingConfig.dinnerSlots.map((slot) => ({ slot, period: 'Dinner' }))
@@ -51,8 +67,10 @@ export function SiteContentProvider({ children }) {
   const value = useMemo(() => ({
     contact,
     bookingConfig,
-    bookingTimeSlots
-  }), [contact, bookingConfig, bookingTimeSlots])
+    bookingTimeSlots,
+    corporatePackages,
+    setCorporatePackages
+  }), [contact, bookingConfig, bookingTimeSlots, corporatePackages])
 
   return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>
 }

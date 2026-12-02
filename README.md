@@ -81,6 +81,10 @@ The Docker image builds the frontend and serves both the SPA and API from Expres
 
 The included Vercel configuration supports a split deployment: Vercel hosts the frontend and proxies `/api/*` to the Railway backend configured in `vercel.json`.
 
+## Corporate packages
+
+Edit corporate packages under **Admin Studio → Website Data → Corporate packages**. The website loads saved content from `/api/content/corporate-packages`. The brochure values seed a new database and serve as a fallback if the content API is unavailable. Existing saved content is preserved on startup.
+
 ## Data safety
 
 Set `GCS_BACKUP_BUCKET` to enable weekly compressed MongoDB backups. Admin password hashes are intentionally excluded from backups. Review `.env.example` for the backup schedule and storage settings.

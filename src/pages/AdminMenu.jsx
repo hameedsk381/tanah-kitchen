@@ -31,6 +31,9 @@ import {
 import AdminReservations from '../components/AdminReservations'
 import { useMenu } from '../context/MenuContext'
 import { getCdnUrl } from '../utils/cdn'
+import { CORPORATE_PACKAGES_KEY } from '../../shared/corporatePackages.js'
+import { useSiteContent } from '../context/SiteContentContext'
+import { corporatePackagesData } from '../data/corporatePackages'
 import { getAuthHeaders } from '../utils/apiAuth'
 
 // Catalog of 54 pure DSLR food photos
@@ -2073,6 +2076,7 @@ export default function AdminMenu() {
 
 
 const DEFAULT_CMS_TEMPLATES = {
+  [CORPORATE_PACKAGES_KEY]: corporatePackagesData,
   'contact': {
     brandName: 'Tanah Kitchen & Bar',
     phone1: '89777 30291',
@@ -2098,13 +2102,15 @@ const DEFAULT_CMS_TEMPLATES = {
   },
 }
 
-function DynamicJsonForm({ data, onChange }) {
+function DynamicJsonForm({ data, onChange, nested = false }) {
   if (typeof data !== 'object' || data === null) {
     return <div className="text-red-500 text-xs p-4 bg-red-50 rounded-xl">Data is not a JSON object. Please switch to Code View.</div>
   }
 
   const handleChange = (key, val) => {
-    onChange({ ...data, [key]: val })
+    onChange(Array.isArray(data)
+      ? data.map((item, index) => index === Number(key) ? val : item)
+      : { ...data, [key]: val })
   }
 
   if (Object.keys(data).length === 0) {
@@ -2170,6 +2176,15 @@ function DynamicJsonForm({ data, onChange }) {
                <label className="text-sm font-bold text-[#5E332E]">{k}</label>
              </div>
            )
+         } else if (nested && v && typeof v === 'object') {
+           return (
+             <details key={k} className="rounded-xl border border-[#5E332E]/15 p-3">
+               <summary className="cursor-pointer text-sm font-semibold">
+                 {Array.isArray(data) ? v.name || v.id || v.item || `Item ${Number(k) + 1}` : k}
+               </summary>
+               <DynamicJsonForm data={v} nested onChange={(value) => handleChange(k, value)} />
+             </details>
+           )
          } else {
             return (
               <div key={k} className="flex flex-col gap-1 p-4 bg-gray-100 rounded-2xl border border-gray-200">
@@ -2184,7 +2199,8 @@ function DynamicJsonForm({ data, onChange }) {
 }
 
 function CmsEditor() {
-  const [keys] = useState(['contact', 'booking-config', 'menu-categories', 'gallery-categories', 'menu-config'])
+  const { setCorporatePackages } = useSiteContent()
+  const keys = Object.keys(DEFAULT_CMS_TEMPLATES)
   const [selectedKey, setSelectedKey] = useState('contact')
   const [draft, setDraft] = useState({ key: null, text: '' })
   const isLoading = draft.key !== selectedKey
@@ -2221,13 +2237,12 @@ function CmsEditor() {
       }
       const res = await fetch(`/api/content/${selectedKey}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('tanah_admin_token') || sessionStorage.getItem('tanah_admin_token')}`
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify(parsed)
       })
-      if (!res.ok) throw new Error('Failed to save')
+      const response = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(response.error || 'Failed to save')
+      if (selectedKey === CORPORATE_PACKAGES_KEY) setCorporatePackages(response.data)
       setSaveStatus('Saved successfully!')
       setTimeout(() => setSaveStatus(''), 3000)
     } catch (err) {
@@ -2264,7 +2279,7 @@ function CmsEditor() {
               }}
               className={`w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition-all ${selectedKey === k ? 'bg-[#5E332E] text-[#E5E2DC] shadow-md' : 'hover:bg-[#5E332E]/10 text-[#5E332E]'}`}
             >
-              {k}
+              {k === CORPORATE_PACKAGES_KEY ? 'Corporate packages' : k}
             </button>
           ))}
         </div>
@@ -2322,7 +2337,8 @@ function CmsEditor() {
                   </div>
                 ) : (
                   <DynamicJsonForm 
-                    data={parsedData} 
+                    data={parsedData}
+                    nested={selectedKey === CORPORATE_PACKAGES_KEY}
                     onChange={newData => setDataStr(JSON.stringify(newData, null, 2))} 
                   />
                 )}

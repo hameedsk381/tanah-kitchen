@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Clock, ShieldAlert, Phone, Mail, Beer, Coffee, Utensils } from 'lucide-react'
-import { corporatePackagesData } from '../data/corporatePackages'
+import { useSiteContent } from '../context/SiteContentContext'
 import { Link } from 'react-router-dom'
 
 const formatPrice = new Intl.NumberFormat('en-IN', {
@@ -14,7 +14,9 @@ export default function CorporatePackagesSection() {
   const [activeTab, setActiveTab] = useState('packages') // 'packages' | 'comparison' | 'pool' | 'terms'
   const [selectedPoolCategory, setSelectedPoolCategory] = useState('vegStarters')
 
-  const { packages, comparisonTable, menuPool, terms, contact } = corporatePackagesData
+  const { corporatePackages } = useSiteContent()
+  const { title, tagline, packages, comparisonTable, menuPool, terms, contact } = corporatePackages
+  const packagesById = new Map(packages.map((pkg) => [pkg.id, pkg]))
 
   return (
     <section id="corporate-packages" className="wp-section bg-[#FAF8F5] border-t border-[#5E332E]/10 text-left">
@@ -28,15 +30,15 @@ export default function CorporatePackagesSection() {
                 BESPOKE PACKAGES
               </span>
               <span className="text-xs font-bold uppercase tracking-widest text-[#5E332E]">
-                Minimum 25 Pax
+                {terms.minimumGuarantee}
               </span>
             </div>
             <h2 className="font-display font-bold text-3xl md:text-5xl text-[#5E332E] leading-tight uppercase">
-              Customized Corporate Packages
+              {title}
             </h2>
             <div className="w-16 h-[2px] bg-[#5E332E]/40 rounded-full" />
             <p className="text-sm md:text-base text-[#1E1B18]/85 font-body leading-relaxed">
-              Our curated packages take care of every detail, from multi-course farm-to-table menus to dedicated team co-ordinators and high-end presentation configurations.
+              {tagline}
             </p>
             <div className="inline-flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#5E332E]/15 shadow-2xs">
               <span className="w-5 h-5 rounded-full bg-[#5E332E]/10 text-[#5E332E] flex items-center justify-center text-xs font-bold">
@@ -67,7 +69,7 @@ export default function CorporatePackagesSection() {
           {[
             { id: 'packages', label: '1. Package Tiers (The 4 Plans)' },
             { id: 'comparison', label: '2. Comparison Matrix' },
-            { id: 'pool', label: '3. Menu Pool Selection (50+ Dishes)' },
+            { id: 'pool', label: '3. Menu Pool Selection' },
             { id: 'terms', label: '4. Terms & Serving Timings' }
           ].map((tab) => (
             <button
@@ -192,10 +194,10 @@ export default function CorporatePackagesSection() {
               <tbody>
                 {comparisonTable.map((row) => (
                   <tr key={row.id} className="border-b border-[#5E332E]/10 hover:bg-[#FAF8F5]/50 transition-colors">
-                    <td className="p-3.5 font-display font-bold text-[#5E332E] text-base">{row.name}</td>
+                    <td className="p-3.5 font-display font-bold text-[#5E332E] text-base">{packagesById.get(row.id).name}</td>
                     <td className="p-3.5 font-bold text-emerald-700">{row.vegStarters}</td>
                     <td className="p-3.5 font-bold text-rose-700">{row.nonVegStarters}</td>
-                    <td className="p-3.5 font-bold text-[#5E332E]">{formatPrice.format(packages.find((pkg) => pkg.id === row.id).price)} + taxes</td>
+                    <td className="p-3.5 font-bold text-[#5E332E]">{formatPrice.format(packagesById.get(row.id).price)} + taxes</td>
                     <td className="p-3.5 font-bold text-emerald-700">{row.vegMains}</td>
                     <td className="p-3.5 font-bold text-rose-700">{row.nonVegMains}</td>
                     <td className="p-3.5 font-bold text-[#5E332E]">{row.desserts}</td>
@@ -205,7 +207,7 @@ export default function CorporatePackagesSection() {
               </tbody>
             </table>
             <p className="text-[11px] text-[#1E1B18]/70 mt-4">
-              * Minimum guarantee of 25 guests applies. Customizations and beverage pairing packages available upon inquiry.
+              {terms.minimumGuarantee}
             </p>
           </div>
         )}
@@ -218,7 +220,7 @@ export default function CorporatePackagesSection() {
                 Corporate Menu Selection Pool
               </h3>
               <p className="text-xs text-[#1E1B18]/70 mt-0.5">
-                Choose your package dishes from this official pool of 50+ artisanal creations.
+                Choose dishes for your package from the options below.
               </p>
             </div>
 

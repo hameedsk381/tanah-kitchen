@@ -1,3 +1,4 @@
+import { CORPORATE_PACKAGES_KEY, validateCorporatePackages } from '../shared/corporatePackages.js'
 import 'dotenv/config'
 import { replaceCollection } from './lib/replaceCollection.js'
 import { isBookingDate, isBookingPartySize, isBookingPhone, normalizeBookingConfig } from '../shared/booking.js'
@@ -329,6 +330,7 @@ app.use('/api/content', (req, res, next) => {
 
 // ── NEW CMS CONTENT APIs ──
 app.get('/api/content/:key', async (req, res) => {
+  if (req.params.key === CORPORATE_PACKAGES_KEY) res.set('Cache-Control', 'no-store')
   if (!isDbConnected()) return res.status(503).json({ error: 'Content temporarily unavailable' })
   try {
     const content = await Content.findOne({ key: req.params.key }).lean()
@@ -339,6 +341,10 @@ app.get('/api/content/:key', async (req, res) => {
 })
 
 app.put('/api/content/:key', async (req, res) => {
+  if (req.params.key === CORPORATE_PACKAGES_KEY) {
+    const error = validateCorporatePackages(req.body)
+    if (error) return res.status(400).json({ error })
+  }
   try {
     const updated = await Content.findOneAndUpdate(
       { key: req.params.key },
