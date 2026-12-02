@@ -13,6 +13,7 @@ const footerLinks = [
   { label: 'Seasonal Menu', path: '/menu' },
   { label: 'Gallery', path: '/gallery' },
   { label: 'Book a Table', path: '/book' },
+  { label: 'Corporate Packages', path: '/packages' },
   { label: 'Contact', path: '/contact' },
 ]
 

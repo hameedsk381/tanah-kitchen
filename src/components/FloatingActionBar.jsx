@@ -25,10 +25,11 @@ export default function FloatingActionBar() {
 
   // Do not show on the /book page if already booking
   const isBookPage = location.pathname === '/book'
+  const isPackagesPage = /^\/packages\/?$/i.test(location.pathname)
 
   return (
     <AnimatePresence>
-      {isVisible && (
+      {isVisible && !isPackagesPage && (
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}

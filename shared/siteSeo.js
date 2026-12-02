@@ -20,6 +20,12 @@ export const PUBLIC_PAGES = {
     description: 'Reserve a table at Tanah Kitchen & Bar in Gachibowli. Choose your date, time and party size, or enquire about corporate dining.',
     detail: 'For group dining enquiries, call +91 89777 30291.'
   },
+  '/packages': {
+    title: 'Corporate Dining Packages | Tanah Kitchen & Bar',
+    heading: 'Corporate dining packages in Gachibowli',
+    description: 'Compare corporate dining packages, prices, food and drink options, and booking terms at Tanah Kitchen & Bar in Gachibowli, Hyderabad.',
+    image: '/assets/corporate-dining.webp'
+  },
   '/contact': {
     title: 'Hours & Directions | Tanah Kitchen & Bar, Gachibowli',
     heading: 'Contact and directions',

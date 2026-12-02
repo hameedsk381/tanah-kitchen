@@ -10,6 +10,41 @@ const formatPrice = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0
 })
 
+const primaryAction = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brochure-red px-4 py-2 text-center text-sm font-semibold text-brochure-cream hover:bg-brochure-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brochure-red'
+
+function proposalEmail(email, packageName) {
+  const subject = packageName ? `Tanah corporate proposal: ${packageName}` : 'Tanah corporate event inquiry'
+  const body = [
+    'Hello Tanah team,',
+    '',
+    packageName ? `Please send me a proposal for ${packageName}.` : 'Please help me plan a corporate event.',
+    '',
+    'Company:',
+    'Preferred date:',
+    'Number of guests:',
+    'Other requirements:'
+  ].join('\r\n')
+
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
+
+export function CorporatePackagesPreview() {
+  const { corporatePackages: { title, terms } } = useSiteContent()
+
+  return (
+    <section id="corporate-packages" aria-labelledby="corporate-preview-heading" className="scroll-mt-28 bg-brochure-cream text-brochure-ink">
+      <div className="mx-auto grid max-w-7xl items-center gap-6 px-6 py-9 sm:px-8 md:grid-cols-[1fr_1fr] md:py-12">
+        <div>
+          <h2 id="corporate-preview-heading" className="font-display text-2xl font-bold leading-tight sm:text-4xl">{title}</h2>
+          <p className="mt-3 text-base">{terms.minimumGuarantee}</p>
+          <Link to="/packages" className={`mt-5 ${primaryAction}`}>Explore corporate packages</Link>
+        </div>
+        <img src="/assets/corporate-dining.webp" alt="A selection of Tanah dishes on the table" width="960" height="840" loading="lazy" decoding="async" className="h-40 w-full object-cover sm:h-52" />
+      </div>
+    </section>
+  )
+}
+
 export default function CorporatePackagesSection() {
   const [activeTab, setActiveTab] = useState('packages') // 'packages' | 'comparison' | 'pool' | 'terms'
   const [selectedPoolCategory, setSelectedPoolCategory] = useState('vegStarters')
@@ -24,14 +59,14 @@ export default function CorporatePackagesSection() {
         <div className="mx-auto grid max-w-7xl items-center gap-7 px-6 py-10 sm:px-8 md:grid-cols-[0.9fr_1.1fr] md:gap-10 md:py-14 lg:gap-14">
           <div>
             <p className="text-sm font-semibold text-brochure-copper">{terms.minimumGuarantee}</p>
-            <h2 id="corporate-packages-heading" className="mt-3 max-w-xl text-balance font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{title}</h2>
+            <h1 id="corporate-packages-heading" className="mt-3 max-w-xl text-balance font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{title}</h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-brochure-cream/90">{tagline}</p>
-            <div className="mt-5 flex flex-wrap gap-x-5">
-              <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline decoration-brochure-copper/70 underline-offset-4 hover:text-brochure-copper">
-                <Phone size={16} aria-hidden="true" /> {contact.phone}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#package-options" className="inline-flex min-h-11 items-center rounded-lg bg-brochure-cream px-4 py-2 text-sm font-semibold text-brochure-ink hover:bg-white">
+                View packages &amp; prices
               </a>
-              <a href={`mailto:${contact.email}`} className="inline-flex min-h-11 items-center gap-2 break-all text-sm font-semibold underline decoration-brochure-copper/70 underline-offset-4 hover:text-brochure-copper">
-                <Mail size={16} className="shrink-0" aria-hidden="true" /> {contact.email}
+              <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brochure-cream/50 px-4 py-2 text-sm font-semibold hover:bg-white/10">
+                <Phone size={16} aria-hidden="true" /> Call the events team
               </a>
             </div>
           </div>
@@ -42,7 +77,7 @@ export default function CorporatePackagesSection() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl space-y-7 px-6 py-8 sm:px-8 md:space-y-9 md:py-11">
+      <div id="package-options" className="mx-auto max-w-7xl scroll-mt-28 space-y-7 px-6 py-8 sm:px-8 md:space-y-9 md:py-11">
         <div role="group" aria-label="Corporate package information" className="flex flex-wrap gap-2 border-b border-brochure-red/20 pb-5">
           {[
             { id: 'packages', label: 'Packages' },
@@ -131,12 +166,13 @@ export default function CorporatePackagesSection() {
                 </div>
 
                 <div className="px-5 pb-5 pt-1">
-                  <Link
-                    to="/book"
-                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-brochure-red px-3 text-center text-sm font-semibold text-brochure-cream hover:bg-brochure-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brochure-red"
+                  <a
+                    href={proposalEmail(contact.email, pkg.name)}
+                    aria-label={`Email for a proposal for ${pkg.name}`}
+                    className={`w-full ${primaryAction}`}
                   >
-                    Request Proposal
-                  </Link>
+                    <Mail size={16} aria-hidden="true" /> Email for a proposal
+                  </a>
                 </div>
               </motion.div>
             ))}
@@ -145,38 +181,41 @@ export default function CorporatePackagesSection() {
 
         {/* TAB 2: PACKAGE COMPARISON MATRIX */}
         {activeTab === 'comparison' && (
-          <div role="region" aria-label="Package comparison table" tabIndex={0} className="overflow-x-auto rounded-xl border border-brochure-red/20 bg-white p-4 sm:p-6">
-            <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[780px]">
-              <thead>
-                <tr className="border-b-2 border-[#5E332E]/20 bg-[#FAF8F5]">
-                  <th className="p-3.5 font-display font-bold text-[#5E332E] uppercase">Package</th>
-                  <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Veg Starters</th>
-                  <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Non-Veg Starters</th>
-                  <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Price</th>
-                  <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Veg Mains</th>
-                  <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Non-Veg Mains</th>
-                  <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Desserts</th>
-                  <th className="p-3.5 font-display font-bold text-[#5E332E] uppercase">Alcohol / Bar</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparisonTable.map((row) => (
-                  <tr key={row.id} className="border-b border-[#5E332E]/10 hover:bg-[#FAF8F5]/50 transition-colors">
-                    <td className="p-3.5 font-display font-bold text-[#5E332E] text-base">{packagesById.get(row.id).name}</td>
-                    <td className="p-3.5 font-bold text-emerald-700">{row.vegStarters}</td>
-                    <td className="p-3.5 font-bold text-rose-700">{row.nonVegStarters}</td>
-                    <td className="p-3.5 font-bold text-[#5E332E]">{formatPrice.format(packagesById.get(row.id).price)} + taxes</td>
-                    <td className="p-3.5 font-bold text-emerald-700">{row.vegMains}</td>
-                    <td className="p-3.5 font-bold text-rose-700">{row.nonVegMains}</td>
-                    <td className="p-3.5 font-bold text-[#5E332E]">{row.desserts}</td>
-                    <td className="p-3.5 text-xs text-[#1E1B18] font-medium">{row.alcohol}</td>
+          <div className="min-w-0">
+            <p className="mb-2 text-sm md:hidden">Scroll sideways to compare all details.</p>
+            <div role="region" aria-label="Package comparison table" tabIndex={0} className="overflow-x-auto rounded-xl border border-brochure-red/20 bg-white p-4 sm:p-6">
+              <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[780px]">
+                <thead>
+                  <tr className="border-b-2 border-[#5E332E]/20 bg-[#FAF8F5]">
+                    <th className="p-3.5 font-display font-bold text-[#5E332E] uppercase">Package</th>
+                    <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Price</th>
+                    <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Veg Starters</th>
+                    <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Non-Veg Starters</th>
+                    <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Veg Mains</th>
+                    <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Non-Veg Mains</th>
+                    <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Desserts</th>
+                    <th className="p-3.5 font-display font-bold text-[#5E332E] uppercase">Alcohol / Bar</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="text-[11px] text-[#1E1B18]/70 mt-4">
-              {terms.minimumGuarantee}
-            </p>
+                </thead>
+                <tbody>
+                  {comparisonTable.map((row) => (
+                    <tr key={row.id} className="border-b border-[#5E332E]/10 hover:bg-[#FAF8F5]/50 transition-colors">
+                      <td className="p-3.5 font-display font-bold text-[#5E332E] text-base">{packagesById.get(row.id).name}</td>
+                      <td className="p-3.5 font-bold text-[#5E332E]">{formatPrice.format(packagesById.get(row.id).price)} + taxes</td>
+                      <td className="p-3.5 font-bold text-emerald-700">{row.vegStarters}</td>
+                      <td className="p-3.5 font-bold text-rose-700">{row.nonVegStarters}</td>
+                      <td className="p-3.5 font-bold text-emerald-700">{row.vegMains}</td>
+                      <td className="p-3.5 font-bold text-rose-700">{row.nonVegMains}</td>
+                      <td className="p-3.5 font-bold text-[#5E332E]">{row.desserts}</td>
+                      <td className="p-3.5 text-xs text-[#1E1B18] font-medium">{row.alcohol}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="text-[11px] text-[#1E1B18]/70 mt-4">
+                {terms.minimumGuarantee}
+              </p>
+            </div>
           </div>
         )}
 
@@ -372,7 +411,18 @@ export default function CorporatePackagesSection() {
             </div>
           </div>
         )}
-
+        <section aria-labelledby="corporate-inquiry-heading" className="border-t border-brochure-red/20 pt-7">
+          <h2 id="corporate-inquiry-heading" className="font-display text-2xl font-bold">Planning a team event?</h2>
+          <p className="mt-2 max-w-xl text-sm">Share your preferred date, guest count, and any special requirements with our events team.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href={proposalEmail(contact.email)} className={primaryAction}>
+              <Mail size={16} aria-hidden="true" /> Email the events team
+            </a>
+            <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">
+              <Phone size={16} aria-hidden="true" /> {contact.phone}
+            </a>
+          </div>
+        </section>
       </div>
     </section>
   )

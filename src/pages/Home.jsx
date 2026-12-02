@@ -13,7 +13,7 @@ import {
 import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
 import { useMenu } from '../context/MenuContext'
 import { useSiteContent } from '../context/SiteContentContext'
-import CorporatePackagesSection from '../components/CorporatePackagesSection'
+import { CorporatePackagesPreview } from '../components/CorporatePackagesSection'
 
 const guestOptions = ['1-4 Guests', '5-10 Guests', '11-20 Guests', '21-50 Guests', '50+ Guests']
 
@@ -968,7 +968,7 @@ export default function Home() {
       {/* ==========================================
           6. CUSTOMIZED CORPORATE PACKAGES
           ========================================== */}
-      <CorporatePackagesSection />
+      <CorporatePackagesPreview />
 
       {/* ==========================================
           7. LET'S HOST YOUR NEXT TEAM GATHERING (WordPress Event Showcase)

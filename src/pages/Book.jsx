@@ -1,8 +1,9 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle } from 'lucide-react'
 import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
-import CorporatePackagesSection from '../components/CorporatePackagesSection'
+import { CorporatePackagesPreview } from '../components/CorporatePackagesSection'
 import { useSiteContent } from '../context/SiteContentContext'
 
 const DEFAULT_FORM = {
@@ -137,12 +138,12 @@ export default function Book() {
               Request a table
             </a>
 
-            <a
-              href="#corporate-packages"
+            <Link
+              to="/packages"
               className="inline-flex min-h-12 items-center px-3 text-sm font-semibold text-light-cream underline underline-offset-4 hover:text-white"
             >
               See corporate packages
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -352,7 +353,7 @@ export default function Book() {
 
       {/* ── 3. Corporate Packages Section (Distinct, Airy & Clean) ── */}
       <div className="border-t border-[#5E332E]/15 [&>section]:scroll-mt-24">
-        <CorporatePackagesSection />
+        <CorporatePackagesPreview />
       </div>
     </main>
   )

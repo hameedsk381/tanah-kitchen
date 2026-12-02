@@ -14,6 +14,7 @@ import AboutUs from './pages/AboutUs'
 import Menu from './pages/Menu'
 import Gallery from './pages/Gallery'
 import Book from './pages/Book'
+import Packages from './pages/Packages'
 import Contact from './pages/Contact'
 
 // Secondary lazy routes
@@ -63,6 +64,7 @@ function App() {
                   <Route path="/menu" element={<Menu />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/book" element={<Book />} />
+                  <Route path="/packages" element={<Packages />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                   <Route path="/privacy" element={<PrivacyPolicy />} />

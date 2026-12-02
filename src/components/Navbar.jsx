@@ -10,6 +10,7 @@ const navLinks = [
   { label: 'Philosophy', path: '/about' },
   { label: 'Menu', path: '/menu' },
   { label: 'Gallery', path: '/gallery' },
+  { label: 'Packages', path: '/packages' },
   { label: 'Contact', path: '/contact' },
 ]
 
@@ -114,7 +115,7 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Links */}
-            <ul className="hidden md:flex items-center gap-7 lg:gap-9">
+            <ul className="hidden md:flex items-center gap-4 lg:gap-7">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.path
                 return (
