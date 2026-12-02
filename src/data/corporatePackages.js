@@ -12,15 +12,13 @@ export const corporatePackagesData = {
     {
       id: "the-frame",
       name: "THE FRAME",
-      price: 0,
-      priceLabel: "Custom Corporate Quote",
+      price: 1699,
       alcoholType: "Non-Alcoholic",
       badge: "✦ ESSENTIAL CORPORATE",
       color: "#5E332E",
       food: [
-        "3 Veg Starters",
-        "3 Non-Veg Starters (2 Chicken, 1 Fish)",
-        "Pizza — Veg & Non-Veg",
+        "2 Veg Starters",
+        "2 Non-Veg Starters (1 Chicken, 1 Fish)",
         "2 Veg Main Courses",
         "2 Non-Veg Main Courses (1 Chicken, 1 Fish)",
         "Tandoori Roti / Naan",
@@ -37,16 +35,14 @@ export const corporatePackagesData = {
     {
       id: "homegrown",
       name: "HOMEGROWN",
-      price: 0,
-      priceLabel: "Custom Corporate Quote",
+      price: 2299,
       alcoholType: "Draught Beer",
       badge: "★ MOST POPULAR",
       popular: true,
       color: "#5E332E",
       food: [
         "3 Veg Starters",
-        "3 Non-Veg Starters (2 Chicken, 1 Fish)",
-        "Pizza — Veg & Non-Veg",
+        "2 Non-Veg Starters (1 Chicken, 1 Fish)",
         "3 Veg Main Courses",
         "2 Non-Veg Main Courses (1 Chicken, 1 Fish)",
         "Tandoori Roti / Naan / Lachcha Paratha",
@@ -64,15 +60,13 @@ export const corporatePackagesData = {
     {
       id: "forbidden-hour",
       name: "FORBIDDEN HOUR",
-      price: 0,
-      priceLabel: "Custom Corporate Quote",
+      price: 2799,
       alcoholType: "Beer + Premium Spirits",
       badge: "🍸 PREMIUM BAR",
       color: "#4A2420",
       food: [
         "3 Veg Starters",
         "3 Non-Veg Starters (1 Chicken, 1 Fish, 1 Prawn)",
-        "Pizza — Veg & Non-Veg",
         "3 Veg Main Courses",
         "2 Non-Veg Main Courses (1 Chicken, 1 Fish / Prawn)",
         "Tandoori Roti / Naan / Lachcha Paratha",
@@ -101,15 +95,13 @@ export const corporatePackagesData = {
     {
       id: "the-aristocrat",
       name: "THE ARISTOCRAT",
-      price: 0,
-      priceLabel: "Custom Corporate Quote",
+      price: 3999,
       alcoholType: "Luxury Top-Shelf Spirits",
       badge: "👑 ULTRA LUXURY",
       color: "#1E1B18",
       food: [
         "3 Veg Starters",
         "3 Non-Veg Starters (1 Chicken, 1 Fish, 1 Prawn / Mutton)",
-        "Pizza — Veg & Non-Veg",
         "3 Veg Main Courses",
         "3 Non-Veg Main Courses (1 Chicken, 1 Fish & Prawn / Mutton)",
         "Tandoori Roti / Naan / Lachcha Paratha / Kulcha",
@@ -141,40 +133,40 @@ export const corporatePackagesData = {
   ],
   comparisonTable: [
     {
+      id: "the-frame",
       name: "The Frame",
-      vegStarters: "3 Veg",
-      nonVegStarters: "3 Non-Veg (2 Chk + 1 Fish)",
-      pizza: "Veg & Non-Veg",
+      vegStarters: "2 Veg",
+      nonVegStarters: "2 Non-Veg (1 Chk + 1 Fish)",
       vegMains: "2",
       nonVegMains: "2 (1 Chk + 1 Fish)",
       desserts: "1",
       alcohol: "❌ None (Soft Beverages + 2 Mocktails)"
     },
     {
+      id: "homegrown",
       name: "Homegrown",
       vegStarters: "3 Veg",
-      nonVegStarters: "3 Non-Veg (2 Chk + 1 Fish)",
-      pizza: "Veg & Non-Veg",
+      nonVegStarters: "2 Non-Veg (1 Chk + 1 Fish)",
       vegMains: "3",
       nonVegMains: "2 (1 Chk + 1 Fish)",
       desserts: "2",
       alcohol: "🍺 Draught Beer (Kingfisher Ultra) + Mocktails"
     },
     {
+      id: "forbidden-hour",
       name: "Forbidden Hour",
       vegStarters: "3 Veg",
       nonVegStarters: "3 Non-Veg (1 Chk + 1 Fish + 1 Prawn)",
-      pizza: "Veg & Non-Veg",
       vegMains: "3",
       nonVegMains: "2 (1 Chk + 1 Fish/Prawn)",
       desserts: "2",
       alcohol: "🍸 Draught + Spirits (Whiskey, Vodka, Rum, Gin) + Cocktail"
     },
     {
+      id: "the-aristocrat",
       name: "The Aristocrat",
       vegStarters: "3 Veg",
       nonVegStarters: "3 Non-Veg (1 Chk + 1 Fish + 1 Prawn/Mutton)",
-      pizza: "Veg & Non-Veg",
       vegMains: "3",
       nonVegMains: "3 (1 Chk + 1 Fish & Prawn/Mutton)",
       desserts: "3",
@@ -286,7 +278,7 @@ export const corporatePackagesData = {
     cancellation: "If the client cancels, 50% of the minimum guarantee amount is payable to the restaurant.",
     billing: [
       "Additional guests beyond the minimum guarantee are charged separately.",
-      "Any billing outside the package must be cleared the same day after the event."
+      "Charges for extra guests and anything outside the package must be settled on the same day after the event."
     ],
     damages: "Any property damage is charged at actual cost.",
     taxes: "Government taxes and applicable service charges are extra.",

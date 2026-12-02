@@ -4,6 +4,12 @@ import { Clock, ShieldAlert, Phone, Mail, Beer, Coffee, Utensils } from 'lucide-
 import { corporatePackagesData } from '../data/corporatePackages'
 import { Link } from 'react-router-dom'
 
+const formatPrice = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0
+})
+
 export default function CorporatePackagesSection() {
   const [activeTab, setActiveTab] = useState('packages') // 'packages' | 'comparison' | 'pool' | 'terms'
   const [selectedPoolCategory, setSelectedPoolCategory] = useState('vegStarters')
@@ -101,7 +107,7 @@ export default function CorporatePackagesSection() {
                     </h3>
                     <div className="mt-2.5">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#5E332E] bg-[#5E332E]/10 px-3 py-1 rounded-full inline-block">
-                        Tailored Corporate Tier
+                        {formatPrice.format(pkg.price)} + taxes
                       </span>
                     </div>
                   </div>
@@ -176,7 +182,7 @@ export default function CorporatePackagesSection() {
                   <th className="p-3.5 font-display font-bold text-[#5E332E] uppercase">Package</th>
                   <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Veg Starters</th>
                   <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Non-Veg Starters</th>
-                  <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Pizza Selection</th>
+                  <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Price</th>
                   <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Veg Mains</th>
                   <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Non-Veg Mains</th>
                   <th className="p-3.5 font-semibold text-[#1E1B18] uppercase">Desserts</th>
@@ -184,12 +190,12 @@ export default function CorporatePackagesSection() {
                 </tr>
               </thead>
               <tbody>
-                {comparisonTable.map((row, idx) => (
-                  <tr key={idx} className="border-b border-[#5E332E]/10 hover:bg-[#FAF8F5]/50 transition-colors">
+                {comparisonTable.map((row) => (
+                  <tr key={row.id} className="border-b border-[#5E332E]/10 hover:bg-[#FAF8F5]/50 transition-colors">
                     <td className="p-3.5 font-display font-bold text-[#5E332E] text-base">{row.name}</td>
                     <td className="p-3.5 font-bold text-emerald-700">{row.vegStarters}</td>
                     <td className="p-3.5 font-bold text-rose-700">{row.nonVegStarters}</td>
-                    <td className="p-3.5 font-bold text-[#5E332E]">{row.pizza}</td>
+                    <td className="p-3.5 font-bold text-[#5E332E]">{formatPrice.format(packages.find((pkg) => pkg.id === row.id).price)} + taxes</td>
                     <td className="p-3.5 font-bold text-emerald-700">{row.vegMains}</td>
                     <td className="p-3.5 font-bold text-rose-700">{row.nonVegMains}</td>
                     <td className="p-3.5 font-bold text-[#5E332E]">{row.desserts}</td>
