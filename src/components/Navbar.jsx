@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
@@ -9,14 +9,16 @@ const navLinks = [
   { label: 'Philosophy', path: '/about' },
   { label: 'Menu', path: '/menu' },
   { label: 'Gallery', path: '/gallery' },
-  { label: 'Book a Table', path: '/book' },
   { label: 'Contact', path: '/contact' },
 ]
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const toggleRef = useRef(null)
   const location = useLocation()
+  const previousPath = useRef(location.pathname)
+  const closeMenu = () => setMenuOpen(false)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -27,29 +29,40 @@ export default function Navbar() {
   }, [])
 
   useEffect(() => {
+    if (previousPath.current === location.pathname) return
+    previousPath.current = location.pathname
     const closeTimer = window.setTimeout(() => setMenuOpen(false), 0)
     return () => window.clearTimeout(closeTimer)
   }, [location.pathname])
 
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
+    if (!menuOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const desktop = window.matchMedia('(min-width: 48rem)')
+    const handleResize = () => {
+      if (desktop.matches) setMenuOpen(false)
     }
+    const handleEscape = (event) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      toggleRef.current?.focus()
+    }
+    desktop.addEventListener('change', handleResize)
+    document.addEventListener('keydown', handleEscape)
     return () => {
-      document.body.style.overflow = ''
+      desktop.removeEventListener('change', handleResize)
+      document.removeEventListener('keydown', handleEscape)
+      document.body.style.overflow = previousOverflow
     }
   }, [menuOpen])
-
-  const isHome = location.pathname === '/'
 
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
         {/* Top Announcement / Info Bar */}
         <div
-          className={`hidden lg:block transition-all duration-300 text-[11px] font-medium tracking-wider ${ scrolled ? 'h-0 opacity-0 overflow-hidden py-0' : isHome ? 'py-2 bg-transparent text-[#E5E2DC]/90 border-none' : 'py-2 bg-[#4A2420] text-[#E5E2DC]/85 border-b border-[#E5E2DC]/15' }`}
+          className={`hidden lg:block bg-cherry-mahogany-dark text-light-cream transition-all duration-300 text-[11px] font-medium tracking-wider ${scrolled ? 'h-0 opacity-0 overflow-hidden py-0' : 'py-2 border-b border-light-cream/15'}`}
         >
           <div className="max-w-7xl mx-auto px-8 flex justify-between items-center">
             <div className="flex items-center gap-6">
@@ -61,7 +74,7 @@ export default function Navbar() {
               <span>Open Daily: 12:00 PM – 11:30 PM</span>
             </div>
             <div className="flex items-center gap-6">
-              <a href="tel:+918977730291" className="hover:text-[#E5E2DC] transition-colors">
+              <a href="tel:+918977730291" className="text-light-cream hover:text-white transition-colors">
                 📞 +91 89777 30291
               </a>
               <span className="text-[#E5E2DC]/40">|</span>
@@ -74,7 +87,7 @@ export default function Navbar() {
 
         {/* Main Sticky Navbar */}
         <nav
-          className={`transition-all duration-300 ${ scrolled ? 'py-3.5 bg-[#5E332E]/95 backdrop-blur-md shadow-lg border-b border-[#E5E2DC]/20' : isHome ? 'py-4 lg:py-5 bg-transparent border-none shadow-none' : 'py-4 lg:py-5 bg-[#5E332E] border-b border-[#E5E2DC]/10' }`}
+          className={`bg-cherry-mahogany text-light-cream border-b border-light-cream/20 transition-all duration-300 ${scrolled ? 'py-3.5 shadow-lg' : 'py-4 lg:py-5'}`}
           role="navigation"
           aria-label="Main navigation"
         >
@@ -82,6 +95,7 @@ export default function Navbar() {
             {/* Logo */}
             <Link
               to="/"
+              onClick={closeMenu}
               className="flex items-center group bg-transparent border-none p-0 outline-none transition-transform duration-300 hover:scale-[1.02]"
               aria-label="Tanah Kitchen & Bar Home"
             >
@@ -105,7 +119,8 @@ export default function Navbar() {
                   <li key={link.label}>
                     <Link
                       to={link.path}
-                      className={`text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-200 relative py-1.5 ${ isActive ? 'text-[#E5E2DC]' : 'text-[#E5E2DC] hover:text-[#E5E2DC]' }`}
+                      aria-current={isActive ? 'page' : undefined}
+                      className="text-xs font-semibold tracking-[0.18em] uppercase text-light-cream hover:text-white transition-colors duration-200 relative py-1.5"
                     >
                       {link.label}
                       {isActive && (
@@ -125,6 +140,7 @@ export default function Navbar() {
             <div className="hidden md:flex items-center gap-4">
               <Link
                 to="/book"
+                aria-current={location.pathname === '/book' ? 'page' : undefined}
                 className="wp-btn-pill bg-[#E5E2DC] text-[#5E332E] hover:bg-white hover:text-[#5E332E] shadow-md text-xs font-bold px-6 py-2.5"
               >
                 Book a Table
@@ -133,10 +149,12 @@ export default function Navbar() {
 
             {/* Mobile Hamburger */}
             <button
-              className="md:hidden p-2.5 rounded-lg bg-white/5 border border-white/10 text-light-cream hover:text-accent-gold transition-colors"
-              onClick={() => setMenuOpen(!menuOpen)}
+              ref={toggleRef}
+              className="md:hidden inline-flex size-11 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-light-cream hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-cream transition-colors"
+              onClick={() => setMenuOpen((open) => !open)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
+              aria-controls={menuOpen ? 'mobile-navigation' : undefined}
             >
               {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -152,11 +170,12 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 top-0 z-40 flex flex-col pt-24 px-8 pb-10 gap-6 shadow-2xl border-b border-[#E5E2DC]/20 bg-[#5E332E] text-[#E5E2DC]"
-            role="dialog"
+            id="mobile-navigation"
+            className="fixed inset-x-0 top-0 z-40 flex max-h-dvh flex-col overflow-y-auto pt-24 px-8 pb-8 gap-5 shadow-2xl border-b border-light-cream/20 bg-cherry-mahogany text-light-cream md:hidden"
+            role="navigation"
             aria-label="Mobile navigation menu"
           >
-            <div className="flex flex-col gap-4 text-center">
+            <div className="flex flex-col gap-2 text-center">
               {navLinks.map((link, i) => {
                 const isActive = location.pathname === link.path
                 return (
@@ -168,7 +187,9 @@ export default function Navbar() {
                   >
                     <Link
                       to={link.path}
-                      className={`font-display text-xl font-bold block py-2 transition-colors duration-200 ${ isActive ? 'text-[#E5E2DC]' : 'text-[#E5E2DC] hover:text-[#E5E2DC]' }`}
+                      onClick={closeMenu}
+                      aria-current={isActive ? 'page' : undefined}
+                      className="font-display text-xl font-bold flex min-h-11 items-center justify-center py-2 text-light-cream hover:text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-cream"
                     >
                       {link.label}
                     </Link>
@@ -185,13 +206,15 @@ export default function Navbar() {
             >
               <Link
                 to="/book"
+                onClick={closeMenu}
+                aria-current={location.pathname === '/book' ? 'page' : undefined}
                 className="wp-btn-pill bg-[#E5E2DC] text-[#5E332E] hover:bg-white text-center justify-center w-full max-w-xs py-3 text-xs font-bold shadow-lg"
               >
                 Book a Table
               </Link>
               <a
                 href="tel:+918977730291"
-                className="text-xs text-[#E5E2DC] font-semibold tracking-wider hover:underline"
+                className="inline-flex min-h-11 items-center text-xs text-light-cream font-semibold tracking-wider hover:underline"
               >
                 📞 Call: +91 89777 30291
               </a>

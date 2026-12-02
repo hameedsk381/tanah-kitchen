@@ -1,48 +1,72 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { CheckCircle, Clock, ChevronDown, Check, ShieldCheck } from 'lucide-react'
+import { CheckCircle } from 'lucide-react'
 import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
 import CorporatePackagesSection from '../components/CorporatePackagesSection'
 import { useSiteContent } from '../context/SiteContentContext'
 
+const DEFAULT_FORM = {
+  name: '',
+  email: '',
+  phone: '',
+  date: '',
+  time: '',
+  guests: '2 Guests',
+  notes: '',
+  seatingPreference: 'First Available'
+}
+
+const FIELD_ORDER = ['date', 'time', 'guests', 'name', 'phone', 'email', 'notes']
+const FIELD_CLASS = 'min-h-12 w-full rounded-xl border border-[#5E332E]/30 bg-white px-3 py-2.5 text-[#1E1B18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E332E] aria-invalid:border-red-700'
+const LABEL_CLASS = 'mb-1.5 block text-sm font-semibold text-[#5E332E]'
+
+function fieldAttributes(name, error) {
+  return {
+    name,
+    id: 'book-' + name,
+    'aria-invalid': Boolean(error),
+    'aria-describedby': error ? 'book-' + name + '-error' : undefined,
+    className: FIELD_CLASS
+  }
+}
+
+function FieldError({ name, message }) {
+  return message ? <p id={'book-' + name + '-error'} className="mt-1 text-sm text-red-700">{message}</p> : null
+}
+
 export default function Book() {
   const { bookingTimeSlots: timeSlots } = useSiteContent()
-  const [activeMode, setActiveMode] = useState('table') // 'table' | 'corporate'
-  const [timeDropdownOpen, setTimeDropdownOpen] = useState(false)
-  const timeDropdownRef = useRef(null)
-
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    date: '',
-    time: '7:30 PM',
-    guests: '2 Guests',
-    notes: '',
-    seatingPreference: 'Rooftop Open-Air'
-  })
+  const [form, setForm] = useState(DEFAULT_FORM)
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [errors, setErrors] = useState({})
+  const fieldToFocus = useRef(null)
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-
-    const handleClickOutside = (event) => {
-      if (timeDropdownRef.current && !timeDropdownRef.current.contains(event.target)) {
-        setTimeDropdownOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    if (!window.location.hash) window.scrollTo(0, 0)
   }, [])
 
+  useLayoutEffect(() => {
+    if (!fieldToFocus.current) return
+    document.getElementById('book-' + fieldToFocus.current)?.focus()
+    fieldToFocus.current = null
+  }, [errors])
+
+  const selectedTime = timeSlots.some(({ slot }) => slot === form.time) ? form.time : ''
+
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-    if (errors[e.target.name]) {
-      setErrors({ ...errors, [e.target.name]: undefined })
-    }
+    const { name, value } = e.target
+    setForm((previous) => ({ ...previous, [name]: value }))
+    if (errors[name]) setErrors((previous) => ({ ...previous, [name]: undefined }))
+  }
+
+  const showFieldErrors = (fieldErrors) => {
+    const firstField = FIELD_ORDER.find((name) => fieldErrors[name])
+    if (!firstField) return false
+    fieldToFocus.current = firstField
+    setErrors(fieldErrors)
+    return true
   }
 
   const validate = () => {
@@ -51,20 +75,16 @@ export default function Book() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Please enter a valid email address.'
     if (!isBookingPhone(form.phone.trim())) errs.phone = 'Please enter a valid phone number.'
     if (!isBookingDate(form.date)) errs.date = 'Please choose a date.'
-    if (!form.time) errs.time = 'Please select a preferred time.'
+    if (!selectedTime) errs.time = 'Please select a preferred time.'
     if (!form.guests) errs.guests = 'Please select party size.'
     return errs
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const errs = validate()
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs)
-      return
-    }
-    setSubmitting(true)
     setSubmitError('')
+    if (showFieldErrors(validate())) return
+    setSubmitting(true)
     try {
       const res = await fetch('/api/reservations', {
         method: 'POST',
@@ -73,6 +93,7 @@ export default function Book() {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
+        if (data.fields && showFieldErrors(data.fields)) return
         throw new Error(data.error || 'Could not submit your reservation. Please try again.')
       }
       setSubmitted(true)
@@ -97,62 +118,192 @@ export default function Book() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#2A0E0C] via-[#5E332E]/50 to-[#2A0E0C]/70" />
         </div>
         <div className="relative z-10 max-w-4xl mx-auto px-6 space-y-4">
-          <div className="inline-flex items-center gap-2">
-            <span className="wp-badge wp-badge-gold">
-              ✦ ONLINE RESERVATIONS ✦
-            </span>
-          </div>
-
           <h1
             className="font-display font-extrabold text-[#E5E2DC] leading-tight"
             style={{ fontSize: 'clamp(2.4rem, 5vw, 4.2rem)' }}
           >
-            Reserve Your Table Under the Sky
+            Book a table at Tanah
           </h1>
 
-          <div className="w-20 h-[2px] bg-[#E5E2DC]/60 mx-auto rounded-full" />
-
           <p className="text-sm md:text-base font-light text-[#FAF8F5]/90 max-w-xl mx-auto font-body leading-relaxed">
-            Secure your spot at Tanah for lunch, sunset drinks, or dinner under the stars.
+            Request a table for lunch, drinks, or dinner in Gachibowli. Our team will confirm your booking separately.
           </p>
 
-          {/* Mode Switcher Tabs */}
-          <div className="pt-4 flex items-center justify-center gap-3">
-            <button
-              onClick={() => {
-                setActiveMode('table')
-                document.getElementById('booking-form-card')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-              className={`px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer shadow-md ${ activeMode === 'table' ? 'bg-[#E5E2DC] text-[#5E332E]' : 'bg-white/10 text-[#E5E2DC] hover:bg-white/20 border border-white/15' }`}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+            <a
+              href="#booking-form-card"
+              className="wp-btn-pill min-h-12 bg-light-cream text-cherry-mahogany hover:bg-white"
             >
-              🍽️ Table Reservation (1–10+ Guests)
-            </button>
+              Request a table
+            </a>
 
             <a
               href="#corporate-packages"
-              onClick={() => setActiveMode('corporate')}
-              className={`px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer shadow-md ${ activeMode === 'corporate' ? 'bg-[#E5E2DC] text-[#5E332E]' : 'bg-white/10 text-[#E5E2DC] hover:bg-white/20 border border-white/15' }`}
+              className="inline-flex min-h-12 items-center px-3 text-sm font-semibold text-light-cream underline underline-offset-4 hover:text-white"
             >
-              💼 Corporate Packages (25+ Guests)
+              See corporate packages
             </a>
           </div>
         </div>
       </section>
 
       {/* ── 2. Spacious Booking Form & Information Section ── */}
-      <section id="booking-form-card" className="py-14 sm:py-20 px-6 sm:px-8 max-w-6xl mx-auto">
+      <section id="booking-form-card" aria-labelledby="booking-form-heading" className="scroll-mt-24 py-10 sm:py-16 px-4 sm:px-8 max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
 
-          {/* Left Column: Venue Details & Hours */}
-          <div className="lg:col-span-5 space-y-6 text-left">
+          <div className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1">
+            <AnimatePresence mode="wait">
+              {submitted ? (
+                <motion.div
+                  key="success"
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="p-6 sm:p-10 rounded-3xl bg-white text-center space-y-6 shadow-xl border border-[#5E332E]/15"
+                >
+                  <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+                    <CheckCircle className="w-8 h-8" />
+                  </div>
+                  <h2 id="booking-form-heading" tabIndex={-1} ref={(heading) => heading?.focus()} className="font-display text-3xl font-bold text-[#5E332E]">
+                    Table request received
+                  </h2>
+                  <p className="text-sm font-light text-[#1E1B18]/80 max-w-md mx-auto leading-relaxed font-body">
+                    Thank you, <strong className="text-[#5E332E]">{form.name}</strong>. Your request for <strong className="text-[#5E332E]">{form.guests}</strong> on <strong className="text-[#5E332E]">{form.date}</strong> at <strong className="text-[#5E332E]">{form.time}</strong> is awaiting confirmation.
+                  </p>
+                  <p className="text-sm text-[#1E1B18]/80">
+                    Our team will contact you to confirm your table.
+                  </p>
+                  <div className="pt-4">
+                    <button
+                      onClick={() => {
+                        setSubmitted(false)
+                        setForm(DEFAULT_FORM)
+                        setErrors({})
+                        setSubmitError('')
+                      }}
+                      className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] text-xs font-bold tracking-wider uppercase cursor-pointer"
+                    >
+                      Request another table
+                    </button>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="form"
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="p-5 sm:p-8 bg-white rounded-3xl space-y-6 shadow-sm text-left border border-[#5E332E]/15 text-[#1E1B18]"
+                >
+                  <div className="border-b border-[#5E332E]/15 pb-4">
+                    <h2 id="booking-form-heading" className="font-display text-2xl sm:text-3xl text-cherry-mahogany">
+                      Request a table
+                    </h2>
+                    <p className="mt-2 text-sm text-[#1E1B18]/80">
+                      Our team will contact you to confirm your table. All times are in India Standard Time.
+                    </p>
+                  </div>
+
+                  <fieldset className="min-w-0">
+                    <legend className="mb-3 font-semibold text-cherry-mahogany">Visit details</legend>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div className="min-w-0">
+                        <label htmlFor="book-date" className={LABEL_CLASS}>Date</label>
+                        <input {...fieldAttributes('date', errors.date)} type="date" min={bookingDateToday()} value={form.date} onChange={handleChange} required />
+                        <FieldError name="date" message={errors.date} />
+                      </div>
+                      <div className="min-w-0">
+                        <label htmlFor="book-time" className={LABEL_CLASS}>Time</label>
+                        <select {...fieldAttributes('time', errors.time)} value={selectedTime} onChange={handleChange} required>
+                          <option value="" disabled>Choose a time</option>
+                          {['Lunch', 'Dinner'].map((period) => (
+                            <optgroup key={period} label={period}>
+                              {timeSlots.filter((time) => time.period === period).map(({ slot }) => (
+                                <option key={slot} value={slot}>{slot}</option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        <FieldError name="time" message={errors.time} />
+                      </div>
+                      <div className="min-w-0">
+                        <label htmlFor="book-guests" className={LABEL_CLASS}>Party size</label>
+                        <select {...fieldAttributes('guests', errors.guests)} value={form.guests} onChange={handleChange} required>
+                          {['1 Guest', '2 Guests', '3 Guests', '4 Guests', '5 Guests', '6 Guests', '7 Guests', '8 Guests', '9 Guests', '10+ Guests (Group/Event)'].map((guests) => (
+                            <option key={guests} value={guests}>{guests}</option>
+                          ))}
+                        </select>
+                        <FieldError name="guests" message={errors.guests} />
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="min-w-0">
+                    <legend className="mb-3 font-semibold text-cherry-mahogany">Contact details</legend>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="book-name" className={LABEL_CLASS}>Full name</label>
+                        <input {...fieldAttributes('name', errors.name)} type="text" autoComplete="name" value={form.name} onChange={handleChange} required />
+                        <FieldError name="name" message={errors.name} />
+                      </div>
+                      <div>
+                        <label htmlFor="book-phone" className={LABEL_CLASS}>Phone number</label>
+                        <input {...fieldAttributes('phone', errors.phone)} type="tel" autoComplete="tel" value={form.phone} onChange={handleChange} required />
+                        <FieldError name="phone" message={errors.phone} />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="book-email" className={LABEL_CLASS}>Email address</label>
+                        <input {...fieldAttributes('email', errors.email)} type="email" autoComplete="email" value={form.email} onChange={handleChange} required />
+                        <FieldError name="email" message={errors.email} />
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="min-w-0">
+                    <legend className="mb-3 font-semibold text-cherry-mahogany">Seating preference <span className="text-sm font-normal text-[#1E1B18]/70">(optional)</span></legend>
+                    <div className="flex flex-wrap gap-2">
+                      {['First Available', 'Rooftop Open-Air', 'Indoor Dining'].map((preference) => (
+                        <label key={preference} className="cursor-pointer">
+                          <input type="radio" name="seatingPreference" value={preference} checked={form.seatingPreference === preference} onChange={handleChange} className="peer sr-only" />
+                          <span className="inline-flex min-h-11 items-center rounded-xl border border-[#5E332E]/30 px-3 py-2 text-sm text-cherry-mahogany hover:bg-cream peer-checked:border-cherry-mahogany peer-checked:bg-cherry-mahogany peer-checked:text-light-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-cherry-mahogany">
+                            {preference}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <div>
+                    <label htmlFor="book-notes" className={LABEL_CLASS}>Notes <span className="font-normal text-[#1E1B18]/70">(optional)</span></label>
+                    <textarea {...fieldAttributes('notes', errors.notes)} value={form.notes} onChange={handleChange} rows={2} maxLength={500} placeholder="Dietary needs or special requests" />
+                    <FieldError name="notes" message={errors.notes} />
+                  </div>
+
+                  {submitError && (
+                    <p role="alert" className="text-xs text-red-600 font-body">{submitError}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] hover:text-white shadow-lg w-full py-4 text-xs font-extrabold tracking-widest uppercase cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {submitting ? 'Sending request…' : 'Request a table'}
+                  </button>
+                </motion.form>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <aside aria-label="Venue and contact details" className="lg:col-span-5 lg:col-start-1 lg:row-start-1 text-left">
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#5E332E]/15 shadow-sm space-y-6">
               <div>
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#5E332E] block mb-1">
                   SANCTUARY LOCATION
                 </span>
-                <h3 className="font-display font-bold text-2xl text-[#5E332E]">
+                  <h2 className="font-display font-bold text-2xl text-[#5E332E]">
                   Tanah Kitchen &amp; Bar
-                </h3>
+                  </h2>
                 <p className="text-xs text-[#1E1B18]/75 mt-1.5 leading-relaxed">
                   5th Floor, Opp. Meenakshi Bamboos Road, Near AIG Hospital, P Janardhan Reddy Nagar, Gachibowli, Hyderabad – 500032.
                 </p>
@@ -171,7 +322,7 @@ export default function Book() {
                   <span className="text-[#1E1B18]/70 font-semibold">Valet Parking</span>
                   <span className="font-bold text-emerald-700">Complimentary</span>
                 </div>
-                <div className="flex items-center justify-between py-1">
+                <div className="flex items-center justify-between gap-2 flex-wrap py-1">
                   <span className="text-[#1E1B18]/70 font-semibold">Reservations</span>
                   <a href="mailto:reservations@tanahkitchen.com" className="font-bold text-[#5E332E] hover:underline">
                     reservations@tanahkitchen.com
@@ -194,349 +345,13 @@ export default function Book() {
                 />
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#5E332E]/10 text-xs text-[#1E1B18]/85 flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#5E332E] flex-shrink-0" />
-                <span>Our team will contact you to confirm your table after reviewing your request.</span>
-              </div>
             </div>
-          </div>
-
-          {/* Right Column: Clean, Spacious Reservation Card */}
-          <div className="lg:col-span-7">
-            <AnimatePresence mode="wait">
-              {submitted ? (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="p-10 sm:p-12 rounded-3xl bg-white text-center space-y-6 shadow-xl border border-[#5E332E]/15"
-                >
-                  <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
-                    <CheckCircle className="w-8 h-8" />
-                  </div>
-                  <h3 className="font-display text-3xl font-bold text-[#5E332E]">
-                    Table request received
-                  </h3>
-                  <p className="text-sm font-light text-[#1E1B18]/80 max-w-md mx-auto leading-relaxed font-body">
-                    Thank you, <strong className="text-[#5E332E]">{form.name}</strong>. We have received your request for a table for your party of <strong className="text-[#5E332E]">{form.guests}</strong> on <strong className="text-[#5E332E]">{form.date}</strong> at <strong className="text-[#5E332E]">{form.time}</strong> ({form.seatingPreference}).
-                  </p>
-                  <p className="text-sm text-[#1E1B18]/80">
-                    Please wait for our team to confirm your table before making plans.
-                  </p>
-                  <div className="pt-4">
-                    <button
-                      onClick={() => {
-                        setSubmitted(false)
-                        setForm({
-                          name: '',
-                          email: '',
-                          phone: '',
-                          date: '',
-                          time: '7:30 PM',
-                          guests: '2 Guests',
-                          notes: '',
-                          seatingPreference: 'Rooftop Open-Air'
-                        })
-                      }}
-                      className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] text-xs font-bold tracking-wider uppercase cursor-pointer"
-                    >
-                      Book Another Table
-                    </button>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="form"
-                  onSubmit={handleSubmit}
-                  noValidate
-                  className="p-8 sm:p-10 bg-white rounded-3xl space-y-6 shadow-xl text-left border border-[#5E332E]/15 text-[#1E1B18]"
-                >
-                  <div className="border-b border-[#5E332E]/10 pb-4">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#5E332E] block mb-1">
-                      RESERVE YOUR TABLE UNDER THE SKY
-                    </span>
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#5E332E]">
-                      Book Your Experience
-                    </h3>
-                    <p className="text-xs text-[#1E1B18]/70 mt-1 font-body">
-                      Secure your spot at Tanah for lunch, sunset drinks, or dinner under the stars.
-                    </p>
-                  </div>
-
-                  {/* Interactive Booking Tag Options */}
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-2">
-                      Occasion / Gathering Type
-                    </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {[
-                        { id: 'tag1', label: 'Table for Friends & Family', icon: '👥' },
-                        { id: 'tag2', label: 'Open-Air Rooftop Seating', icon: '✨' },
-                        { id: 'tag3', label: 'Celebrations & Dinners', icon: '🎉' },
-                        { id: 'tag4', label: 'Drinks & Bites', icon: '🍸' }
-                      ].map((tag) => {
-                        const isSelected = form.bookingTag === tag.label || (!form.bookingTag && tag.id === 'tag1')
-                        return (
-                          <button
-                            type="button"
-                            key={tag.id}
-                            onClick={() => setForm({ ...form, bookingTag: tag.label })}
-                            className={`p-2.5 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer text-center flex flex-col items-center justify-center gap-1 min-h-[58px] ${ isSelected ? 'border-[#5E332E] bg-[#5E332E] text-[#E5E2DC] shadow-sm' : 'border-[#5E332E]/15 bg-[#FAF8F5]/60 text-[#1E1B18] hover:border-[#5E332E]/30' }`}
-                          >
-                            <span>{tag.icon}</span>
-                            <span className="leading-tight">{tag.label}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Name & Phone */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="book-name" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                        Full Name *
-                      </label>
-                      <input
-                        type="text"
-                        name="name" id="book-name"
-                        value={form.name}
-                        onChange={handleChange}
-                        placeholder="e.g. Sarah Sharma"
-                        className="w-full px-4 py-3 rounded-xl border border-[#5E332E]/20 text-sm focus:outline-none focus:border-[#5E332E] bg-[#FAF8F5]/40"
-                      />
-                      {errors.name && <span className="text-xs text-red-600 block mt-1 font-medium">{errors.name}</span>}
-                    </div>
-
-                    <div>
-                      <label htmlFor="book-phone" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                        Phone Number *
-                      </label>
-                      <input
-                        type="tel"
-                        name="phone" id="book-phone"
-                        value={form.phone}
-                        onChange={handleChange}
-                        placeholder="+91 98765 43210"
-                        className="w-full px-4 py-3 rounded-xl border border-[#5E332E]/20 text-sm focus:outline-none focus:border-[#5E332E] bg-[#FAF8F5]/40"
-                      />
-                      {errors.phone && <span className="text-xs text-red-600 block mt-1 font-medium">{errors.phone}</span>}
-                    </div>
-                  </div>
-
-                  {/* Email */}
-                  <div>
-                    <label htmlFor="book-email" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      name="email" id="book-email"
-                      value={form.email}
-                      onChange={handleChange}
-                      placeholder="sarah@example.com"
-                      className="w-full px-4 py-3 rounded-xl border border-[#5E332E]/20 text-sm focus:outline-none focus:border-[#5E332E] bg-[#FAF8F5]/40"
-                    />
-                    {errors.email && <span className="text-xs text-red-600 block mt-1 font-medium">{errors.email}</span>}
-                  </div>
-
-                  {/* Date, Time & Number of Guests */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <label htmlFor="book-date" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                        Date *
-                      </label>
-                      <input
-                        type="date"
-                        min={bookingDateToday()}
-                        name="date" id="book-date"
-                        value={form.date}
-                        onChange={handleChange}
-                        className="w-full px-3.5 py-3 rounded-xl border border-[#5E332E]/20 text-xs sm:text-sm focus:outline-none bg-white"
-                      />
-                      {errors.date && <span className="text-xs text-red-600 block mt-1 font-medium">{errors.date}</span>}
-                    </div>
-
-                    <div className="relative" ref={timeDropdownRef}>
-                      <label htmlFor="book-time" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                        Time Slot *
-                      </label>
-                      <button
-                        id="book-time"
-                        type="button"
-                        onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
-                        className="w-full px-3.5 py-3 rounded-xl border border-[#5E332E]/20 text-xs sm:text-sm bg-white text-left flex items-center justify-between focus:outline-none focus:border-[#5E332E] cursor-pointer shadow-xs"
-                      >
-                        <div className="flex items-center gap-2 text-[#1E1B18] font-medium">
-                          <Clock className="w-4 h-4 text-[#5E332E]/70" />
-                          <span>{form.time || 'Select Time'}</span>
-                        </div>
-                        <ChevronDown className={`w-4 h-4 text-[#5E332E]/70 transition-transform duration-200 ${timeDropdownOpen ? 'rotate-180' : ''}`} />
-                      </button>
-
-                      {/* Smoothly Scrollable Time Dropdown Menu */}
-                      <AnimatePresence>
-                        {timeDropdownOpen && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 5 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 5 }}
-                            transition={{ duration: 0.15 }}
-                            className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-[#5E332E]/20 shadow-2xl z-50 overflow-hidden"
-                          >
-                            <div className="p-2 border-b border-[#5E332E]/10 bg-[#FAF8F5]/80 flex items-center justify-between text-[11px] font-bold uppercase text-[#5E332E] tracking-wider">
-                              <span>Select Time Slot</span>
-                              <span className="font-normal text-[10px] text-[#1E1B18]/60">12:00 PM – 12:00 AM</span>
-                            </div>
-
-                            <div 
-                              className="max-h-56 overflow-y-auto p-1.5 divide-y divide-[#5E332E]/5 scrollbar-thin scrollbar-thumb-[#5E332E]/30"
-                              style={{ maxHeight: '220px', WebkitOverflowScrolling: 'touch' }}
-                            >
-                              {/* Lunch Section */}
-                              <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#5E332E]/60">
-                                ☀️ Lunch &amp; Afternoon
-                              </div>
-                              {timeSlots.filter(t => t.period === 'Lunch').map((t) => {
-                                const isSelected = form.time === t.slot
-                                return (
-                                  <button
-                                    type="button"
-                                    key={t.slot}
-                                    onClick={() => {
-                                      setForm({ ...form, time: t.slot })
-                                      setTimeDropdownOpen(false)
-                                    }}
-                                    className={`w-full px-3 py-2 text-left rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
-                                      isSelected
-                                        ? 'bg-[#5E332E] text-[#E5E2DC]'
-                                        : 'text-[#1E1B18] hover:bg-[#FAF8F5] hover:text-[#5E332E]'
-                                    }`}
-                                  >
-                                    <span>{t.slot}</span>
-                                    {isSelected && <Check className="w-3.5 h-3.5" />}
-                                  </button>
-                                )
-                              })}
-
-                              {/* Dinner Section */}
-                              <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#5E332E]/60 mt-1">
-                                🌙 Sunset &amp; Dinner
-                              </div>
-                              {timeSlots.filter(t => t.period === 'Dinner').map((t) => {
-                                const isSelected = form.time === t.slot
-                                return (
-                                  <button
-                                    type="button"
-                                    key={t.slot}
-                                    onClick={() => {
-                                      setForm({ ...form, time: t.slot })
-                                      setTimeDropdownOpen(false)
-                                    }}
-                                    className={`w-full px-3 py-2 text-left rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
-                                      isSelected
-                                        ? 'bg-[#5E332E] text-[#E5E2DC]'
-                                        : 'text-[#1E1B18] hover:bg-[#FAF8F5] hover:text-[#5E332E]'
-                                    }`}
-                                  >
-                                    <span>{t.slot}</span>
-                                    {isSelected && <Check className="w-3.5 h-3.5" />}
-                                  </button>
-                                )
-                              })}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      {errors.time && <span className="text-xs text-red-600 block mt-1 font-medium">{errors.time}</span>}
-                    </div>
-
-                    <div>
-                      <label htmlFor="book-guests" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                        Number of Guests *
-                      </label>
-                      <select
-                        name="guests" id="book-guests"
-                        value={form.guests}
-                        onChange={handleChange}
-                        className="w-full px-3.5 py-3 rounded-xl border border-[#5E332E]/20 text-xs sm:text-sm focus:outline-none bg-white"
-                      >
-                        {[
-                          '1 Guest',
-                          '2 Guests',
-                          '3 Guests',
-                          '4 Guests',
-                          '5 Guests',
-                          '6 Guests',
-                          '7 Guests',
-                          '8 Guests',
-                          '9 Guests',
-                          '10+ Guests (Group/Event)'
-                        ].map((g) => (
-                          <option key={g} value={g}>{g}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Seating Preference */}
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                      Seating Preference
-                    </label>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {['Rooftop Open-Air', 'Indoor Dining', 'First Available'].map((pref) => (
-                        <button
-                          type="button"
-                          key={pref}
-                          onClick={() => setForm({ ...form, seatingPreference: pref })}
-                          className={`p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer text-center ${ form.seatingPreference === pref ? 'border-[#5E332E] bg-[#5E332E] text-[#E5E2DC] shadow-xs' : 'border-[#5E332E]/15 bg-white text-[#1E1B18] hover:bg-[#FAF8F5]' }`}
-                        >
-                          {pref}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Special Requests / Notes */}
-                  <div>
-                    <label htmlFor="book-notes" className="text-xs font-bold uppercase tracking-wider text-[#5E332E] block mb-1.5">
-                      Special Requests / Notes
-                    </label>
-                    <textarea
-                      name="notes" id="book-notes"
-                      value={form.notes}
-                      onChange={handleChange}
-                      placeholder="Special celebration, dietary requirements, quiet table preference..."
-                      rows={2}
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#5E332E]/20 text-sm focus:outline-none bg-[#FAF8F5]/40 resize-none"
-                    />
-                  </div>
-
-                  {submitError && (
-                    <p role="alert" className="text-xs text-red-600 font-body">{submitError}</p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] hover:text-white shadow-lg w-full py-4 text-xs font-extrabold tracking-widest uppercase cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    {submitting ? 'Sending request…' : 'Request a table'}
-                  </button>
-                </motion.form>
-              )}
-            </AnimatePresence>
-          </div>
-
+          </aside>
         </div>
       </section>
 
       {/* ── 3. Corporate Packages Section (Distinct, Airy & Clean) ── */}
-      <div className="border-t border-[#5E332E]/15">
+      <div className="border-t border-[#5E332E]/15 [&>section]:scroll-mt-24">
         <CorporatePackagesSection />
       </div>
     </main>

@@ -84,3 +84,7 @@ The included Vercel configuration supports a split deployment: Vercel hosts the 
 ## Data safety
 
 Set `GCS_BACKUP_BUCKET` to enable weekly compressed MongoDB backups. Admin password hashes are intentionally excluded from backups. Review `.env.example` for the backup schedule and storage settings.
+
+## Project references
+
+- [ai-restaurant-claude](https://github.com/zubair-trabzada/ai-restaurant-claude) — reference for future restaurant website work.
