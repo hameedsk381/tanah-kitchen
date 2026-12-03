@@ -135,7 +135,7 @@ export default function Home() {
       {/* ==========================================
           1. CINEMATIC HERO (WordPress Elementor Style Hero Banner with Diffuse Palette Overlay)
           ========================================== */}
-      <section className="relative min-h-[95vh] flex flex-col justify-center items-center pt-28 pb-12 px-6 md:px-12 lg:pt-44 overflow-hidden bg-brochure-ink">
+      <section className="relative flex min-h-[95svh] flex-col items-center justify-center overflow-hidden bg-brochure-ink px-6 pb-6 pt-28 md:px-12 lg:pb-[clamp(1.25rem,4svh,3rem)] lg:pt-[clamp(10rem,26svh,11rem)]">
         {/* Main Background Image */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           {/* Portrait screens crop the hero anyway, so they get a pre-cropped smaller file. Keep in sync with HERO_PRELOAD. */}
@@ -159,20 +159,20 @@ export default function Home() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-          className="relative max-w-4xl mx-auto text-center flex flex-col items-center z-10 w-full"
+          className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center gap-4 text-center lg:gap-[clamp(.65rem,2.1svh,1.5rem)]"
         >
-          {todayHours && <p className="mb-4 text-sm font-semibold text-brochure-copper">Today: {todayHours}</p>}
-          <h1 className="mb-5 max-w-4xl text-balance font-display text-3xl font-extrabold leading-tight text-brochure-cream sm:text-5xl lg:text-6xl">
+          {todayHours && <p className="text-sm font-semibold text-brochure-copper">Today: {todayHours}</p>}
+          <h1 className="max-w-4xl text-balance font-display text-3xl font-extrabold leading-tight text-brochure-cream sm:text-5xl lg:text-[clamp(2.75rem,7.6svh,3.75rem)]">
             Rooftop dining in Gachibowli
           </h1>
 
-          <div className="w-16 h-[2px] bg-brochure-copper rounded-full mb-6" />
+          <div className="h-0.5 w-16 rounded-full bg-brochure-copper" />
 
-          <p className="text-base md:text-lg font-light max-w-3xl leading-relaxed font-body text-[#FAF8F5]/95 px-4 mb-8">
+          <p className="max-w-4xl px-2 font-body text-base font-light leading-relaxed text-[#FAF8F5]/95 md:text-lg">
             South Indian food and craft cocktails at Tanah Kitchen & Bar. Dine indoors or under the open sky.
           </p>
 
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 w-full px-4 sm:px-0 mb-8">
+          <div className="flex w-full flex-col items-center justify-center gap-3 px-4 sm:flex-row sm:flex-wrap sm:px-0">
             <a
               href="/book"
               className="wp-btn-pill bg-[#E5E2DC] text-[#5E332E] hover:bg-white hover:text-[#5E332E] shadow-lg w-full sm:w-auto text-center font-bold px-8 py-3.5 text-xs tracking-wider uppercase"
@@ -195,7 +195,7 @@ export default function Home() {
           </div>
 
           {/* Quick Highlights Bar */}
-          <div className="w-full max-w-4xl bg-black/40 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/15 shadow-2xl text-left grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+          <div className="grid w-full max-w-4xl grid-cols-1 items-start gap-3 rounded-2xl border border-white/15 bg-black/40 p-4 text-left shadow-2xl backdrop-blur-md sm:grid-cols-2 lg:grid-cols-4">
             <div className="border-b sm:border-b-0 sm:border-r border-white/15 pb-2 sm:pb-0 pr-2">
               <span className="text-[10px] uppercase tracking-widest font-bold text-[#E5E2DC]/70 block mb-0.5">
                 Location
