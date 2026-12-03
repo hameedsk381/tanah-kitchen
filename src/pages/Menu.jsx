@@ -1,3 +1,4 @@
+import { VegMark, NonVegMark } from '../components/DietaryMark'
 import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search } from 'lucide-react'
@@ -48,30 +49,6 @@ function getPairingSuggestion(item) {
   if (item.pairing) return item.pairing
   if (item.category === 'Cocktails' || item.category === 'Beverages') return null
   return '🍹 Pairs with: Artisanal House Mocktail / Cocktail'
-}
-
-function VegMark() {
-  return (
-    <span
-      className="inline-flex items-center justify-center w-4 h-4 border-[1.5px] border-emerald-600 rounded-[3px] p-[1.5px] bg-white flex-shrink-0 shadow-xs"
-      title="Vegetarian"
-      aria-label="Vegetarian"
-    >
-      <span className="w-2 h-2 rounded-full bg-emerald-600" />
-    </span>
-  )
-}
-
-function NonVegMark() {
-  return (
-    <span
-      className="inline-flex items-center justify-center w-4 h-4 border-[1.5px] border-red-700 rounded-[3px] p-[1.5px] bg-white flex-shrink-0 shadow-xs"
-      title="Non-Vegetarian"
-      aria-label="Non-Vegetarian"
-    >
-      <span className="w-2 h-2 rounded-full bg-red-700" />
-    </span>
-  )
 }
 
 export default function Menu() {
@@ -554,7 +531,7 @@ export default function Menu() {
                     </div>
                   </motion.div>
                 ) : (
-                  <div className="p-12 text-center rounded-2xl border border-dashed border-[#5E332E]/20 text-[#1E1B18]/40">
+                  <div className="p-12 text-center rounded-2xl border border-dashed border-[#5E332E]/20 text-text-muted">
                     Hover over a dish to view its details
                   </div>
                 )}

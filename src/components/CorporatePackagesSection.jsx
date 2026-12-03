@@ -78,7 +78,7 @@ export default function CorporatePackagesSection() {
             { id: 'packages', label: 'Packages' },
             { id: 'comparison', label: 'Compare' },
             { id: 'pool', label: 'Menu options' },
-            { id: 'terms', label: 'Terms & serving times' }
+            { id: 'terms', label: 'Terms & serving duration' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -332,13 +332,13 @@ export default function CorporatePackagesSection() {
           </div>
         )}
 
-        {/* TAB 4: TERMS & SERVING TIMINGS */}
+        {/* TAB 4: TERMS & SERVING DURATION */}
         {activeTab === 'terms' && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
             <div className="md:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-[#5E332E]/15 shadow-sm space-y-4">
               <h3 className="font-display font-bold text-xl text-[#5E332E] flex items-center gap-2">
                 <Clock className="w-5 h-5 text-[#5E332E]" />
-                <span>Serving Timings</span>
+                <span>Serving Duration</span>
               </h3>
               <div className="space-y-3">
                 {terms.servingTimings.map((t, idx) => (

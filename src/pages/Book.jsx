@@ -18,7 +18,7 @@ const DEFAULT_FORM = {
 }
 
 const FIELD_ORDER = ['date', 'time', 'guests', 'name', 'phone', 'email', 'notes']
-const FIELD_CLASS = 'min-h-12 w-full rounded-xl border border-[#5E332E]/30 bg-white px-3 py-2.5 text-[#1E1B18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E332E] aria-invalid:border-red-700'
+const FIELD_CLASS = 'min-h-12 w-full rounded-xl border border-control-border bg-white px-3 py-2.5 text-[#1E1B18] placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E332E] aria-invalid:border-red-700'
 const LABEL_CLASS = 'mb-1.5 block text-sm font-semibold text-[#5E332E]'
 
 function fieldAttributes(name, error) {
@@ -266,7 +266,7 @@ export default function Book() {
                       {['First Available', 'Rooftop Open-Air', 'Indoor Dining'].map((preference) => (
                         <label key={preference} className="cursor-pointer">
                           <input type="radio" name="seatingPreference" value={preference} checked={form.seatingPreference === preference} onChange={handleChange} className="peer sr-only" />
-                          <span className="inline-flex min-h-11 items-center rounded-xl border border-[#5E332E]/30 px-3 py-2 text-sm text-cherry-mahogany hover:bg-cream peer-checked:border-cherry-mahogany peer-checked:bg-cherry-mahogany peer-checked:text-light-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-cherry-mahogany">
+                          <span className="inline-flex min-h-11 items-center rounded-xl border border-control-border px-3 py-2 text-sm text-cherry-mahogany hover:bg-cream peer-checked:border-cherry-mahogany peer-checked:bg-cherry-mahogany peer-checked:text-light-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-cherry-mahogany">
                             {preference}
                           </span>
                         </label>

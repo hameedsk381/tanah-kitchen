@@ -125,7 +125,7 @@ export default function Contact() {
                   href={`https://wa.me/${contactData.whatsappNumber.replace(/[^0-9]/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="wp-btn-pill bg-[#25D366] text-white hover:bg-[#1EBE5D] text-xs font-bold shadow-md"
+                  className="wp-btn-pill bg-[#25D366] text-[#102A18] hover:bg-[#36E078] text-xs font-bold shadow-md"
                 >
                   <MessageSquare className="w-4 h-4" />
                   WhatsApp Us

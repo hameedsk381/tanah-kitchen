@@ -1,3 +1,4 @@
+import { VegMark, NonVegMark } from '../components/DietaryMark'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import {
@@ -19,30 +20,6 @@ const guestOptions = ['1-4 Guests', '5-10 Guests', '11-20 Guests', '21-50 Guests
 
 const NAME_PATTERN = /^[a-zA-Z\s'-]{2,80}$/
 const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-
-function VegMark() {
-  return (
-    <span
-      className="inline-flex items-center justify-center w-4 h-4 border-[1.5px] border-emerald-600 rounded-[3px] p-[1.5px] bg-white flex-shrink-0 shadow-xs"
-      title="Vegetarian"
-      aria-label="Vegetarian"
-    >
-      <span className="w-2 h-2 rounded-full bg-emerald-600" />
-    </span>
-  )
-}
-
-function NonVegMark() {
-  return (
-    <span
-      className="inline-flex items-center justify-center w-4 h-4 border-[1.5px] border-red-700 rounded-[3px] p-[1.5px] bg-white flex-shrink-0 shadow-xs"
-      title="Non-Vegetarian"
-      aria-label="Non-Vegetarian"
-    >
-      <span className="w-2 h-2 rounded-full bg-red-700" />
-    </span>
-  )
-}
 
 export default function Home() {
   const { bentoItems, contentErrors } = useMenu()
@@ -173,15 +150,7 @@ export default function Home() {
               className="w-full h-full object-cover object-center filter brightness-[0.84] scale-105 transition-transform duration-1000 ease-out"
             />
           </picture>
-          {/* Atmospheric Radial Diffuse Glow */}
-          <div 
-            className="absolute inset-0 z-[1] pointer-events-none"
-            style={{
-              background: 'linear-gradient(90deg, rgba(56, 18, 14, 0.70), rgba(66, 22, 17, 0.40) 55%, rgba(56, 18, 14, 0.62))'
-            }}
-          />
-          {/* Vertical Diffuse Gradient for Text Contrast */}
-          <div className="absolute inset-0 z-[2] bg-gradient-to-t from-brochure-ink/85 via-transparent to-brochure-ink/25" />
+          <div className="absolute inset-0 bg-[#30120F]/82" />
           {/* Bottom Edge Diffuse Transition */}
           <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-brochure-ink to-transparent z-[3]" />
         </div>
@@ -212,7 +181,7 @@ export default function Home() {
             </a>
             <a
               href="/menu"
-              className="wp-btn-pill bg-white/10 text-[#E5E2DC] border border-[#E5E2DC]/40 hover:bg-[#E5E2DC] hover:text-[#5E332E] w-full sm:w-auto text-center font-semibold px-8 py-3.5 text-xs tracking-wider uppercase backdrop-blur-sm"
+              className="wp-btn-pill bg-brochure-ink text-brochure-cream border border-brochure-copper hover:bg-brochure-cream hover:text-brochure-ink w-full sm:w-auto text-center font-semibold px-8 py-3.5 text-xs tracking-wider uppercase backdrop-blur-sm"
             >
               Explore Our Menu
             </a>
@@ -1294,7 +1263,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
-                          className="wp-form-input text-sm h-[48px] bg-white text-left flex items-center justify-between focus:outline-none focus:border-[#5E332E] cursor-pointer"
+                          className="wp-form-input text-sm h-[48px] bg-white text-left flex items-center justify-between cursor-pointer"
                         >
                           <div className="flex items-center gap-2 text-[#1E1B18] font-medium">
                             <Clock className="w-4 h-4 text-[#5E332E]/70" />

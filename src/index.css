@@ -81,7 +81,8 @@
   /* Text */
   --color-text-dark: var(--color-black-6c);
   --color-text-light: #FAF8F5;
-  --color-text-muted: #78736E;
+  --color-text-muted: #66544D;
+  --color-control-border: #8A6D63;
 
   /* Accent aliases */
   --color-accent: var(--color-cherry-mahogany);
@@ -583,7 +584,7 @@ h6,
   width: 100%;
   padding: 0.9rem 1.25rem;
   border-radius: 0.6rem;
-  border: 1px solid rgba(107, 37, 35, 0.2);
+  border: 1px solid var(--color-control-border);
   background-color: #FFFFFF;
   color: #1E1B18;
   font-family: var(--font-body);
@@ -592,7 +593,29 @@ h6,
   outline: none;
 }
 
-.wp-form-input:focus {
-  border-color: #5E332E;
-  box-shadow: 0 0 0 3px rgba(107, 37, 35, 0.12);
+.wp-form-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.wp-form-input-dark {
+  border-color: var(--color-brochure-copper);
+  background-color: var(--color-brochure-ink);
+  color: var(--color-brochure-cream);
+}
+
+.wp-form-input-dark::placeholder {
+  color: var(--color-light-cream);
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-brochure-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-brochure-cream);
+}
+
+.wp-form-input:focus-visible {
+  outline: 2px solid var(--color-brochure-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-brochure-cream);
 }
