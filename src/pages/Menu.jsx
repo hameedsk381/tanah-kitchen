@@ -1,49 +1,11 @@
 import { VegMark, NonVegMark } from '../components/DietaryMark'
 import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search } from 'lucide-react'
+import MenuSearch from '../components/MenuSearch'
 import { useMenu } from '../context/MenuContext'
 import { liquidLibraryData } from '../data/barMenuData'
 import { getCdnUrl } from '../utils/cdn'
-
-// Dynamic category helper using item data directly from Admin / Database
-function getMappedCategory(item) {
-  return item.category || 'Main Course'
-}
-
-// Liquid Library Dataset (All 16 Sections)
-const LIQUID_SECTIONS = liquidLibraryData
-
-function isNonVeg(item) {
-  if (!item) return false
-  if (typeof item.isVeg === 'boolean') return !item.isVeg
-  if (typeof item.nonVeg === 'boolean') return item.nonVeg
-  const cat = (item.category || '').toLowerCase()
-  if (cat.includes('non-veg') || cat === 'seafood' || cat === 'wings') return true
-  if (cat.includes('veg starter') || cat === 'salads' || cat === 'indian breads' || cat === 'desserts') return false
-  const name = (item.name || '').toLowerCase()
-  const desc = (item.desc || '').toLowerCase()
-  const nonVegKeywords = [
-    'chicken', 'mutton', 'kodi', 'fish', 'prawn', 'lamb', 'shrimp',
-    'crab', 'egg', 'anchov', 'netallu', 'wing', 'pepperoni', 'meat',
-    'bacon', 'pork', 'beef', 'duck', 'tuna', 'salmon', 'squid', 'calamari'
-  ]
-  return nonVegKeywords.some(kw => name.includes(kw) || desc.includes(kw))
-}
-
-function isChefSpecial(item) {
-  if (typeof item.special === 'boolean') return item.special
-  const tags = Array.isArray(item.tags) ? item.tags.map(t => t.toLowerCase()) : []
-  return (
-    tags.includes('signature') ||
-    tags.includes('chef special') ||
-    tags.includes('chef selection') ||
-    tags.includes('must try') ||
-    tags.includes('bestseller') ||
-    tags.includes('best seller') ||
-    tags.includes('special')
-  )
-}
+import { classifyMenuItems, matchesDietaryFilter, matchesMenuSearch } from '../utils/menuClassification'
 
 function getPairingSuggestion(item) {
   if (item.pairing) return item.pairing
@@ -56,64 +18,79 @@ export default function Menu() {
   const [menuType, setMenuType] = useState('food') // 'food' or 'liquid'
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [dietaryFilter, setDietaryFilter] = useState('all') // 'all', 'veg', 'non-veg', 'special'
-  const [searchQuery, setSearchQuery] = useState('')
+  const [{ query: searchQuery, dishId }, setSearch] = useState({ query: '', dishId: null })
   const [hoveredItem, setHoveredItem] = useState(null)
+  const [liquidSearch, setLiquidSearch] = useState({ query: '', itemId: null })
 
 
-  // Dynamic Category & Dietary Counts
+  const { foodItems, extraLiquidItems } = useMemo(
+    () => classifyMenuItems(contextItems, liquidLibraryData),
+    [contextItems]
+  )
+  const liquidSections = useMemo(() => {
+    const sections = extraLiquidItems.length
+      ? [...liquidLibraryData, { id: 'other-drinks', name: 'More Drinks', items: extraLiquidItems }]
+      : liquidLibraryData
+    return sections.map((section) => ({
+      ...section,
+      items: section.items?.map((item, index) => ({
+        ...item, id: `${section.id}-${index}`, mappedCategory: section.name
+      })),
+      subsections: section.subsections?.map((group, groupIndex) => ({
+        ...group,
+        items: group.items.map((item, index) => ({
+          ...item, id: `${section.id}-${groupIndex}-${index}`, mappedCategory: group.title
+        }))
+      }))
+    }))
+  }, [extraLiquidItems])
+
+  const drinkItems = useMemo(() => liquidSections.flatMap((section) => [
+    ...(section.items ?? []),
+    ...(section.subsections ?? []).flatMap((group) => group.items)
+  ]), [liquidSections])
+
+  const visibleLiquidSections = useMemo(() => {
+    if (!liquidSearch.query) return liquidSections
+    const matchesDrink = (item) => liquidSearch.itemId
+      ? item.id === liquidSearch.itemId
+      : matchesMenuSearch(item, liquidSearch.query)
+    return liquidSections.map((section) => ({
+      ...section,
+      items: section.items?.filter(matchesDrink),
+      subsections: section.subsections?.map((group) => ({
+        ...group, items: group.items.filter(matchesDrink)
+      })).filter((group) => group.items.length)
+    })).filter((section) => section.items?.length || section.subsections?.length)
+  }, [liquidSections, liquidSearch])
+
   const categoryCounts = useMemo(() => {
-    const raw = contextItems || []
-    const counts = { All: 0 }
-    let vegTotal = 0
-    let nvTotal = 0
-    let specialTotal = 0
-
-    for (const item of raw) {
-      if (!item || !item.name) continue
-      const nv = isNonVeg(item)
-      const isSpecial = isChefSpecial(item)
-
-      if (!nv) vegTotal++
-      if (nv) nvTotal++
-      if (isSpecial) specialTotal++
-
-      let matchesDiet = true
-      if (dietaryFilter === 'veg') matchesDiet = !nv && item.category !== 'Cocktails'
-      else if (dietaryFilter === 'non-veg') matchesDiet = nv
-      else if (dietaryFilter === 'special') matchesDiet = isSpecial
-
-      if (matchesDiet) {
-        counts.All = (counts.All || 0) + 1
-        const cat = getMappedCategory(item)
-        counts[cat] = (counts[cat] || 0) + 1
+    const counts = { All: 0, _vegTotal: 0, _nvTotal: 0, _specialTotal: 0 }
+    for (const item of foodItems) {
+      if (item.nonVeg) counts._nvTotal++
+      else counts._vegTotal++
+      if (item.special) counts._specialTotal++
+      if (matchesDietaryFilter(item, dietaryFilter)) {
+        counts.All++
+        counts[item.mappedCategory] = (counts[item.mappedCategory] || 0) + 1
       }
     }
-    return { ...counts, _vegTotal: vegTotal, _nvTotal: nvTotal, _specialTotal: specialTotal }
-  }, [contextItems, dietaryFilter])
+    return counts
+  }, [foodItems, dietaryFilter])
 
-  const availableCategories = useMemo(() => {
-    const raw = contextItems || []
-    const allCats = ['All', ...Array.from(new Set(raw.map(i => getMappedCategory(i)).filter(Boolean)))]
-    return allCats.filter(cat => (categoryCounts[cat] || 0) > 0)
-  }, [contextItems, categoryCounts])
+  const availableCategories = ['All', ...new Set(foodItems.map((item) => item.mappedCategory))]
+    .filter((category) => category === 'All' || categoryCounts[category] > 0)
 
-  const handleDietaryFilterChange = (filterId) => {
-    setDietaryFilter(filterId)
-    if (selectedCategory !== 'All') {
-      const raw = contextItems || []
-      const hasMatchingInCat = raw.some(item => {
-        if (getMappedCategory(item) !== selectedCategory) return false
-        const nv = isNonVeg(item)
-        if (filterId === 'veg') return !nv && item.category !== 'Cocktails'
-        if (filterId === 'non-veg') return nv
-        if (filterId === 'special') return isChefSpecial(item)
-        return true
-      })
-      if (!hasMatchingInCat) {
-        setSelectedCategory('All')
-      }
+  const handleDietaryFilterChange = (filter) => {
+    setDietaryFilter(filter)
+    setHoveredItem(null)
+    if (selectedCategory !== 'All' && !foodItems.some((item) =>
+      item.mappedCategory === selectedCategory && matchesDietaryFilter(item, filter)
+    )) {
+      setSelectedCategory('All')
     }
   }
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [menuType])
@@ -121,62 +98,26 @@ export default function Menu() {
   const [featuredOffset] = useState(() => Math.random())
   const trendingItems = useMemo(() => {
     if (menuType !== 'food') return []
-    const specials = contextItems.filter(isChefSpecial)
-    const pool = specials.length >= 3 ? specials : contextItems
+    const specials = foodItems.filter((item) => item.special)
+    const pool = specials.length >= 3 ? specials : foodItems
     const start = Math.floor(featuredOffset * pool.length)
     return [...pool.slice(start), ...pool.slice(0, start)].slice(0, 3)
-  }, [menuType, contextItems, featuredOffset])
+  }, [menuType, foodItems, featuredOffset])
 
-  const filteredItems = useMemo(() => {
-    const rawItems = contextItems || []
-    
-    // Deduplicate by name and ID
-    const seenNames = new Set()
-    const seenIds = new Set()
-    const uniqueRaw = []
-    for (const item of rawItems) {
-      if (!item || !item.name) continue
-      const nameKey = item.name.trim().toLowerCase()
-      if (seenNames.has(nameKey) || seenIds.has(item.id)) continue
-      seenNames.add(nameKey)
-      seenIds.add(item.id)
-      uniqueRaw.push(item)
-    }
+  const applyMenuSearch = (query, selectedDishId = null) => {
+    setSearch({ query, dishId: selectedDishId })
+    setSelectedCategory('All')
+    setDietaryFilter('all')
+    setHoveredItem(null)
+  }
 
-    let result = uniqueRaw.map(item => {
-      const itemIsNonVeg = isNonVeg(item)
-      return {
-        ...item,
-        mappedCategory: getMappedCategory(item),
-        isVeg: !itemIsNonVeg,
-        nonVeg: itemIsNonVeg,
-        special: isChefSpecial(item)
-      }
-    })
+  const filteredItems = useMemo(() => foodItems.filter((item) =>
+    (selectedCategory === 'All' || item.mappedCategory === selectedCategory) &&
+    matchesDietaryFilter(item, dietaryFilter) &&
+    (dishId ? item.id === dishId : matchesMenuSearch(item, searchQuery))
+  ), [selectedCategory, dietaryFilter, searchQuery, dishId, foodItems])
 
-    if (selectedCategory !== 'All') {
-      result = result.filter(item => item.mappedCategory === selectedCategory)
-    }
-    if (dietaryFilter === 'veg') {
-      result = result.filter(item => !item.nonVeg && item.category !== 'Cocktails')
-    } else if (dietaryFilter === 'non-veg') {
-      result = result.filter(item => item.nonVeg)
-    } else if (dietaryFilter === 'special') {
-      result = result.filter(item => item.special)
-    }
-
-    if (searchQuery.trim() !== '') {
-      result = result.filter(item =>
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.desc.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()))
-      )
-    }
-
-    return result
-  }, [selectedCategory, dietaryFilter, searchQuery, contextItems])
-
-  const activeShowcaseItem = hoveredItem || filteredItems[0] 
+  const activeShowcaseItem = filteredItems.includes(hoveredItem) ? hoveredItem : filteredItems[0]
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1E1B18] pt-24 font-body">
@@ -240,19 +181,12 @@ export default function Menu() {
       {menuType === 'food' && (
         <section aria-label="Find a dish" className="wp-container py-6">
           <div className="space-y-4 border-b border-[#5E332E]/10 pb-6">
-            {/* Search Input */}
-            <div className="relative w-full max-w-xl">
-              <input
-                type="search"
-                aria-label="Search dishes"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search dishes..."
-                className="wp-form-input min-h-11 text-base pr-10"
-                maxLength={50}
-              />
-              <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E332E]/60" />
-            </div>
+            <MenuSearch
+              items={foodItems}
+              appliedQuery={searchQuery}
+              onApply={applyMenuSearch}
+              onClear={() => setSearch({ query: '', dishId: null })}
+            />
             {/* Category selection */}
             <div role="group" aria-label="Dish categories">
               <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar py-1">
@@ -433,7 +367,7 @@ export default function Menu() {
                             )}
 
                             <div className="flex flex-wrap gap-1.5 pt-1">
-                              {item.tags && item.tags.map((tag, tIdx) => (
+                              {item.tags && item.tags.filter((tag) => tag.trim().toLowerCase() !== 'chef special').map((tag, tIdx) => (
                                 <span
                                   key={tIdx}
                                   className="text-[9px] tracking-wider uppercase font-semibold text-[#5E332E] bg-[#5E332E]/5 px-2 py-0.5 rounded border border-[#5E332E]/10"
@@ -460,7 +394,7 @@ export default function Menu() {
                       {contentErrors.menu ? 'The food menu is temporarily unavailable.' : isLoading ? 'Loading menu…' : 'No items match your search.'}
                     </p>
                     <button
-                      onClick={() => { setSelectedCategory('All'); setDietaryFilter('all'); setSearchQuery(''); }}
+                      onClick={() => applyMenuSearch('')}
                       className="wp-btn-pill bg-[#5E332E] text-[#E5E2DC] hover:bg-[#1E1B18] mt-4 text-xs font-bold"
                     >
                       Reset Filter
@@ -519,7 +453,7 @@ export default function Menu() {
                       )}
 
                       <div className="flex flex-wrap gap-1.5 pt-1">
-                        {activeShowcaseItem.tags && activeShowcaseItem.tags.map((tag, tIdx) => (
+                        {activeShowcaseItem.tags && activeShowcaseItem.tags.filter((tag) => tag.trim().toLowerCase() !== 'chef special').map((tag, tIdx) => (
                           <span
                             key={tIdx}
                             className="text-[9px] tracking-wider uppercase font-semibold text-[#5E332E] bg-[#5E332E]/5 px-2 py-0.5 rounded border border-[#5E332E]/10"
@@ -543,11 +477,21 @@ export default function Menu() {
         /* ==========================================
            LIQUID LIBRARY SECTION (16 Categories - Solid Silver Birch Canvas)
            ========================================== */
-        <section className="wp-section bg-[#FAF8F5] text-[#1E1B18] py-16">
+        <section className="bg-[#FAF8F5] py-6 text-[#1E1B18] sm:pb-16">
           <div className="wp-container">
+            <div className="mx-auto mb-6 max-w-[900px]">
+              <MenuSearch
+                drinks
+                items={drinkItems}
+                appliedQuery={liquidSearch.query}
+                onApply={(query, itemId) => setLiquidSearch({ query, itemId })}
+                onClear={() => setLiquidSearch({ query: '', itemId: null })}
+              />
+            </div>
+            {visibleLiquidSections.length === 0 && <p className="mx-auto max-w-[900px] text-text-muted">No drinks match your search.</p>}
             {/* Liquid Library Menu Cards Grid */}
             <div className="w-full max-w-[900px] mx-auto flex flex-col gap-10">
-              {LIQUID_SECTIONS.map((section) => (
+              {visibleLiquidSections.map((section) => (
                 <div 
                   key={section.id}
                   id={`liquid-${section.id}`}
