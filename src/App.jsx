@@ -8,6 +8,7 @@ import Footer from './components/Footer'
 import FloatingActionBar from './components/FloatingActionBar'
 import SEO from './components/SEO'
 import MetaPixelPageView from './components/MetaPixelPageView'
+import { isFestiveSeason } from './utils/season'
 
 // Primary pages
 import Home from './pages/Home'
@@ -22,6 +23,7 @@ import Contact from './pages/Contact'
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'))
 const AdminMenu = lazy(() => import('./pages/AdminMenu'))
+const ChristmasEffects = lazy(() => import('./components/ChristmasEffects'))
 
 // Lightweight luxury loading spinner
 function PageLoader() {
@@ -56,6 +58,11 @@ function PublicLayout() {
       <Outlet />
       <Footer />
       <FloatingActionBar />
+      {isFestiveSeason() && (
+        <Suspense fallback={null}>
+          <ChristmasEffects />
+        </Suspense>
+      )}
     </>
   )
 }

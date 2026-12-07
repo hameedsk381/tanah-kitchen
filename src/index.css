@@ -619,3 +619,94 @@ h6,
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-brochure-cream);
 }
+/* Festive season effects (src/components/ChristmasEffects.jsx) */
+.xmas-lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 12px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 12px 6px, #e5484d 0 3.5px, transparent 4px),
+    radial-gradient(circle at 36px 6px, #f5c451 0 3.5px, transparent 4px),
+    radial-gradient(circle at 60px 6px, #3fa66b 0 3.5px, transparent 4px),
+    radial-gradient(circle at 84px 6px, #f5c451 0 3.5px, transparent 4px);
+  background-size: 96px 12px;
+  background-repeat: repeat-x;
+  animation: xmas-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+.xmas-santa {
+  position: fixed;
+  top: 14vh;
+  left: 0;
+  z-index: 45;
+  font-size: 2.25rem;
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translateX(-200px);
+  animation: xmas-fly 50s linear 6s infinite;
+}
+
+@keyframes xmas-twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+
+@keyframes xmas-fly {
+  0% { transform: translateX(-200px) translateY(0); }
+  15% { transform: translateX(50vw) translateY(-18px); }
+  30%, 100% { transform: translateX(calc(100vw + 200px)) translateY(0); }
+}
+
+.xmas-drift {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  height: 20px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#fff, #fff),
+    radial-gradient(circle at 50% 100%, #fff 0 14px, transparent 14.6px),
+    radial-gradient(circle at 50% 100%, #fff 0 10px, transparent 10.6px);
+  background-size: 100% 6px, 70px 20px, 110px 14px;
+  background-position: bottom, 0 bottom, 35px bottom;
+  background-repeat: no-repeat, repeat-x, repeat-x;
+  filter: drop-shadow(0 -1px 2px rgba(94, 51, 46, 0.3));
+}
+
+.xmas-greeting {
+  position: fixed;
+  top: 8.25rem;
+  left: 50%;
+  z-index: 55;
+  display: flex;
+  max-width: calc(100vw - 2rem);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(245, 196, 81, 0.5);
+  background: rgba(30, 27, 24, 0.92);
+  color: #faf8f5;
+  font-size: 0.85rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+  animation: xmas-greeting-in 0.6s ease-out both;
+}
+
+.xmas-greeting button {
+  font-size: 1.25rem;
+  line-height: 1;
+  color: rgba(250, 248, 245, 0.7);
+}
+
+@keyframes xmas-greeting-in {
+  from { opacity: 0; transform: translate(-50%, -12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
