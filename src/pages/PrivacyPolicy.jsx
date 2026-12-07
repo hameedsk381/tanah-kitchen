@@ -68,7 +68,7 @@ export default function PrivacyPolicy() {
                 <li><strong className="text-[#5E332E]">Table Reservations:</strong> Full Name, Email Address, Contact Phone Number, Preferred Date &amp; Time, Guest Party Size, and Special Dietary Requirements.</li>
                 <li><strong className="text-[#5E332E]">Corporate &amp; Event Inquiries:</strong> Organization Name, Event Size, Corporate Email, and Specific Audio-Visual / Spatial Preferences.</li>
                 <li><strong className="text-[#5E332E]">Newsletter (Chronicles):</strong> Email address for receiving seasonal menu updates and special culinary announcements.</li>
-                <li><strong className="text-[#5E332E]">Technical Browsing Data:</strong> Anonymized analytical metadata such as IP address, browser type, and page interaction metrics collected via cookies to optimize site performance.</li>
+                <li><strong className="text-[#5E332E]">Technical Browsing Data:</strong> Data such as IP address, browser type, and pages visited, which may be collected through cookies and similar technologies.</li>
               </ul>
             </div>
 
@@ -83,14 +83,14 @@ export default function PrivacyPolicy() {
                 </h2>
               </div>
               <p className="text-sm sm:text-base font-light text-[#1E1B18]/85 leading-relaxed font-body">
-                Your information is solely utilized to deliver seamless culinary experiences, specifically:
+                We use information to provide and improve our services and measure our advertising.
               </p>
               <ul className="space-y-2 text-sm sm:text-base text-[#1E1B18]/80 font-body list-disc pl-6">
                 <li>Confirming, modifying, and managing your dining table reservations.</li>
                 <li>Communicating booking confirmations and dietary accommodations via SMS, WhatsApp, or Email.</li>
                 <li>Preparing customized corporate event proposals and private space buyouts.</li>
                 <li>Enhancing our website navigation, menu presentation, and guest service protocols.</li>
-                <li>We do <strong className="text-[#5E332E]">never sell, lease, or distribute</strong> your personal information to third-party advertisers.</li>
+                <li>Measuring advertising through Meta Pixel page-view events. The Pixel integration does not send the details you enter in the reservation form.</li>
               </ul>
             </div>
 
@@ -115,7 +115,7 @@ export default function PrivacyPolicy() {
                 5. Cookies &amp; Tracking Technologies
               </h2>
               <p className="text-sm sm:text-base font-light text-[#1E1B18]/85 leading-relaxed font-body">
-                Our website utilizes minimal, essential functional cookies to remember your sensory matcher preferences and preserve session states. You can disable cookies at any time via your browser settings without affecting core browsing functionalities.
+                Our website uses functional cookies for site preferences and sessions. It also uses Meta Pixel on public pages to measure advertising. When you visit a public page, Meta may receive the page URL, IP address, and browser information, and may use cookies or similar technologies. You can manage cookies through your browser settings.
               </p>
             </div>
 

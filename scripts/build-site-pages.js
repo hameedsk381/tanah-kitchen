@@ -87,7 +87,10 @@ export function buildSitePages() {
       }
       const render = (pathname) => {
         const page = getPageSeo(pathname)
-        return template
+        const shell = page.canonical ? template : template
+          .replace(/<!-- Meta Pixel Code -->[\s\S]*?<!-- End Meta Pixel Code -->/, '')
+          .replace(/<!-- Meta Pixel NoScript -->[\s\S]*?<!-- End Meta Pixel NoScript -->/, '')
+        return shell
           .replace('<!-- page-seo -->', () => renderHead(page))
           .replace('<!-- page-summary -->', () => renderSummary(page))
       }

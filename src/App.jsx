@@ -7,6 +7,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import FloatingActionBar from './components/FloatingActionBar'
 import SEO from './components/SEO'
+import MetaPixelPageView from './components/MetaPixelPageView'
 
 // Primary pages
 import Home from './pages/Home'
@@ -66,6 +67,7 @@ function App() {
         <MenuProvider>
           <Router>
             <SEO />
+            <MetaPixelPageView />
             <div className="flex flex-col min-h-screen bg-bg-primary text-text-dark">
               <Suspense fallback={<PageLoader />}>
                 <Routes>
