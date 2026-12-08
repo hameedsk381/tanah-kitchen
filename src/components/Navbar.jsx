@@ -17,7 +17,7 @@ const navLinks = [
 
 export default function Navbar() {
   const { todayHours } = useSiteContent()
-  const christmasLogo = getChristmasLogo('white')
+  const christmasLogo = getChristmasLogo('red')
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef(null)

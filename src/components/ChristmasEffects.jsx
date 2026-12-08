@@ -73,7 +73,7 @@ function Snowfall() {
       ctx.clearRect(0, 0, w, h)
       for (const star of stars) {
         star.phase += star.rate
-        ctx.fillStyle = `rgba(245, 196, 81, ${0.2 + 0.8 * (0.5 + 0.5 * Math.sin(star.phase))})`
+        ctx.fillStyle = `rgba(232, 184, 74, ${0.2 + 0.8 * (0.5 + 0.5 * Math.sin(star.phase))})`
         drawStar(star.x, star.y, star.size)
       }
       for (let i = sparkles.length - 1; i >= 0; i--) {
@@ -85,13 +85,13 @@ function Snowfall() {
           sparkles.splice(i, 1)
           continue
         }
-        ctx.fillStyle = `rgba(245, 196, 81, ${p.life})`
+        ctx.fillStyle = `rgba(232, 184, 74, ${p.life})`
         drawStar(p.x, p.y, p.size * p.life + 1)
       }
       ctx.lineWidth = 0.8
       for (const f of flakes) {
-        ctx.fillStyle = f.gold ? 'rgba(245, 196, 81, 0.95)' : 'rgba(255, 255, 255, 0.92)'
-        ctx.strokeStyle = f.gold ? 'rgba(150, 100, 20, 0.35)' : 'rgba(94, 51, 46, 0.28)'
+        ctx.fillStyle = f.gold ? 'rgba(232, 184, 74, 0.95)' : 'rgba(255, 255, 255, 0.92)'
+        ctx.strokeStyle = f.gold ? 'rgba(140, 100, 20, 0.35)' : 'rgba(94, 51, 46, 0.28)'
         f.y += f.speed
         f.phase += 0.01
         f.x += Math.sin(f.phase) * 0.4
@@ -181,11 +181,6 @@ export default function ChristmasEffects() {
           <div aria-hidden="true" className="xmas-drift" />
           <Greeting />
           {!reducedMotion && <Snowfall />}
-          {!reducedMotion && (
-            <div aria-hidden="true" className="xmas-santa">
-              ✨✨🎅
-            </div>
-          )}
         </>
       )}
       <button
@@ -194,7 +189,7 @@ export default function ChristmasEffects() {
         aria-pressed={enabled}
         aria-label={enabled ? 'Turn festive effects off' : 'Turn festive effects on'}
         title={enabled ? 'Turn festive effects off' : 'Turn festive effects on'}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#1E1B18]/90 text-lg shadow-xl backdrop-blur-md"
+        className="xmas-toggle fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 z-40 flex h-10 w-10 items-center justify-center rounded-full text-lg shadow-xl"
       >
         {enabled ? '❄️' : '🎄'}
       </button>
