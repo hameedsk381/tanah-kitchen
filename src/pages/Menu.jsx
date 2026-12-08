@@ -5,6 +5,7 @@ import MenuSearch from '../components/MenuSearch'
 import { useMenu } from '../context/MenuContext'
 import { liquidLibraryData } from '../data/barMenuData'
 import { getCdnUrl } from '../utils/cdn'
+import { getChristmasLogo } from '../utils/christmasLogo'
 import { classifyMenuItems, matchesDietaryFilter, matchesMenuSearch } from '../utils/menuClassification'
 
 function getPairingSuggestion(item) {
@@ -15,6 +16,7 @@ function getPairingSuggestion(item) {
 
 export default function Menu() {
   const { items: contextItems, contentErrors, isLoading, menuConfig = {} } = useMenu()
+  const christmasLogo = getChristmasLogo('white')
   const [menuType, setMenuType] = useState('food') // 'food' or 'liquid'
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [dietaryFilter, setDietaryFilter] = useState('all') // 'all', 'veg', 'non-veg', 'special'
@@ -152,9 +154,11 @@ export default function Menu() {
             <>
               <div className="mb-3 flex justify-center">
                 <img
-                  src="/assets/logos/logo-wordmark-light.png"
+                  src={christmasLogo?.src ?? '/assets/logos/logo-wordmark-light.png'}
                   alt="Tanah Kitchen & Bar"
-                  className="h-8 md:h-10 w-auto object-contain opacity-95"
+                  width={christmasLogo?.width}
+                  height={christmasLogo?.height}
+                  className={`${christmasLogo ? 'h-16 md:h-20' : 'h-8 md:h-10'} w-auto object-contain opacity-95`}
                 />
               </div>
               <div className="mb-4">

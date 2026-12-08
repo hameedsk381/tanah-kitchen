@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { useSiteContent } from '../context/SiteContentContext'
 import { getCdnUrl } from '../utils/cdn'
+import { getChristmasLogo } from '../utils/christmasLogo'
 
 const navLinks = [
   { label: 'Home', path: '/' },
@@ -16,6 +17,7 @@ const navLinks = [
 
 export default function Navbar() {
   const { todayHours } = useSiteContent()
+  const christmasLogo = getChristmasLogo('white')
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef(null)
@@ -103,14 +105,14 @@ export default function Navbar() {
               aria-label="Tanah Kitchen & Bar Home"
             >
               <img
-                src={getCdnUrl('/assets/logos/logo-primary-horizontal-light.png')}
+                src={christmasLogo?.src ?? getCdnUrl('/assets/logos/logo-primary-horizontal-light.png')}
                 alt="Tanah Kitchen & Bar"
-                width={241}
-                height={66}
+                width={christmasLogo?.width ?? 241}
+                height={christmasLogo?.height ?? 66}
                 fetchPriority="high"
                 loading="eager"
                 decoding="async"
-                className="h-10 sm:h-12 md:h-14 lg:h-16 w-auto object-contain bg-transparent border-none shadow-none transition-all duration-300 group-hover:brightness-110 flex-shrink-0 [image-rendering:auto]"
+                className={`${christmasLogo ? 'h-14 lg:h-16' : 'h-10 sm:h-12 md:h-14 lg:h-16'} w-auto object-contain bg-transparent border-none shadow-none transition-all duration-300 group-hover:brightness-110 flex-shrink-0 [image-rendering:auto]`}
               />
             </Link>
 

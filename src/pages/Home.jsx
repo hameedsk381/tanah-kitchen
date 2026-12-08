@@ -15,6 +15,7 @@ import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/bo
 import { useMenu } from '../context/MenuContext'
 import { useSiteContent } from '../context/SiteContentContext'
 import { CorporatePackagesPreview } from '../components/CorporatePackagesSection'
+import { getChristmasLogo } from '../utils/christmasLogo'
 
 const guestOptions = ['1-4 Guests', '5-10 Guests', '11-20 Guests', '21-50 Guests', '50+ Guests']
 
@@ -24,6 +25,7 @@ const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 export default function Home() {
   const { bentoItems, contentErrors } = useMenu()
   const { bookingTimeSlots: timeSlots, todayHours } = useSiteContent()
+  const christmasLogo = getChristmasLogo('red')
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -1117,8 +1119,10 @@ export default function Home() {
             <div className="lg:col-span-4 bg-[#5E332E] text-[#E5E2DC] p-8 md:p-10 rounded-3xl flex flex-col justify-between shadow-xl border border-[#E5E2DC]/20 text-left">
               <div className="space-y-6">
                 <img
-                  src="/assets/logos/logo-primary-vertical-light.png"
+                  src={christmasLogo?.src ?? '/assets/logos/logo-primary-vertical-light.png'}
                   alt="Tanah Kitchen & Bar"
+                  width={christmasLogo?.width}
+                  height={christmasLogo?.height}
                   className="h-20 sm:h-24 md:h-28 w-auto object-contain bg-transparent border-none shadow-none"
                 />
                 

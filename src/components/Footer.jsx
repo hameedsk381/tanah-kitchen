@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Send, ArrowUp } from 'lucide-react'
 import { getCdnUrl } from '../utils/cdn'
 import { useSiteContent } from '../context/SiteContentContext'
+import { getChristmasLogo } from '../utils/christmasLogo'
 
 const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
@@ -19,6 +20,7 @@ const footerLinks = [
 
 export default function Footer() {
   const { contact: contactData } = useSiteContent()
+  const christmasLogo = getChristmasLogo('red')
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
   const [emailError, setEmailError] = useState('')
@@ -51,11 +53,11 @@ export default function Footer() {
           <div className="space-y-5">
             <Link to="/" className="flex items-center group">
               <img
-                src={getCdnUrl('/assets/logos/logo-primary-horizontal-light.png')}
+                src={christmasLogo?.src ?? getCdnUrl('/assets/logos/logo-primary-horizontal-light.png')}
                 alt="Tanah Kitchen & Bar"
-                width={241}
-                height={66}
-                className="h-auto max-w-full object-contain bg-transparent border-none shadow-none transition-transform duration-300 group-hover:scale-105"
+                width={christmasLogo?.width ?? 241}
+                height={christmasLogo?.height ?? 66}
+                className={`${christmasLogo ? 'w-32 sm:w-36' : ''} h-auto max-w-full object-contain bg-transparent border-none shadow-none transition-transform duration-300 group-hover:scale-105`}
               />
             </Link>
             <p className="text-xs font-light leading-relaxed text-[#FAF8F5]/85 font-body">
