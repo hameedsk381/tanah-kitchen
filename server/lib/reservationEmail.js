@@ -44,9 +44,14 @@ export function reservationEmailMessage(config, reservation, job) {
 
   const reference = String(reservation._id)
   const details = [
+    'Guest name: ' + reservation.name,
+    'Email: ' + reservation.email,
+    ...(reservation.phone ? ['Phone: ' + reservation.phone] : []),
     'Date: ' + reservation.date,
     'Time: ' + reservation.time + ' (India time)',
     'Party size: ' + reservation.guests,
+    ...(reservation.seatingPreference ? ['Seating preference: ' + reservation.seatingPreference] : []),
+    ...(reservation.notes ? ['Special requests: ' + reservation.notes] : []),
     'Reference: ' + reference
   ].join('\n')
   const signoff = '\n\nTanah Kitchen & Bar\n+91 89777 30291'
