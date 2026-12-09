@@ -11,6 +11,10 @@ function normalizeContact(content) {
   return {
     ...defaultContact,
     ...content,
+    mapUrl: defaultContact.mapUrl,
+    googleMapsSearchUrl: defaultContact.googleMapsSearchUrl,
+    directionsUrl: defaultContact.directionsUrl,
+    coordinates: defaultContact.coordinates,
     phone1: content?.phone1 || phoneNumbers[0] || defaultContact.phone1,
     phone2: content?.phone2 || phoneNumbers[1] || defaultContact.phone2,
     timings: {

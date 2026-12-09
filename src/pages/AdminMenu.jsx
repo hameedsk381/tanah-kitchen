@@ -2070,7 +2070,7 @@ const DEFAULT_CMS_TEMPLATES = {
     whatsappNumber: '+918977730291',
     email: 'reservations@tanahkitchen.com',
     address: '5th Floor, Vaishnavi Splendora, opp Meenakshi Bamboos, beside AIG Hospital, Gachibowli, Hyderabad, Telangana 500032',
-    mapUrl: 'https://maps.google.com/maps?q=17.44367702161119,78.36776618465711+(Tanah+Kitchen+%26+Bar)&t=&z=17&ie=UTF8&iwloc=&output=embed'
+    mapUrl: 'https://maps.google.com/maps?q=17.4434109,78.3678091+(Tanah+Kitchen+%26+Bar)&t=&z=17&ie=UTF8&iwloc=&output=embed'
   },
   'menu-config': {
     chefRecommendationsTitle: 'CHEF RECOMMENDATIONS',

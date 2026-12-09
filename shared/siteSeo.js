@@ -129,7 +129,7 @@ const RESTAURANT_SCHEMA = {
     postalCode: '500032',
     addressCountry: 'IN'
   },
-  geo: { '@type': 'GeoCoordinates', latitude: 17.44367702161119, longitude: 78.36776618465711 },
+  geo: { '@type': 'GeoCoordinates', latitude: 17.4434109, longitude: 78.3678091 },
   openingHoursSpecification: [
     {
       '@type': 'OpeningHoursSpecification',
@@ -144,6 +144,8 @@ const RESTAURANT_SCHEMA = {
       closes: '23:59'
     }
   ],
+  hasMap: 'https://maps.google.com/?cid=18046136938287002385',
+  sameAs: ['https://maps.google.com/?cid=18046136938287002385'],
   hasMenu: SITE_ORIGIN + '/menu',
   acceptsReservations: SITE_ORIGIN + '/book'
 }

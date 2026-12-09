@@ -5,12 +5,12 @@
   "phone2": "89777 30292",
   "email": "reservations@tanahkitchen.com",
   "whatsappNumber": "+918977730291",
-  "mapUrl": "https://maps.google.com/maps?q=17.44367702161119,78.36776618465711+(Tanah+Kitchen+%26+Bar)&t=&z=17&ie=UTF8&iwloc=&output=embed",
-  "googleMapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=Tanah+Kitchen+%26+Bar+Gachibowli",
-  "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=17.44367702161119,78.36776618465711",
+  "mapUrl": "https://maps.google.com/maps?q=17.4434109,78.3678091+(Tanah+Kitchen+%26+Bar)&t=&z=17&ie=UTF8&iwloc=&output=embed",
+  "googleMapsSearchUrl": "https://maps.google.com/?cid=18046136938287002385",
+  "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=17.4434109,78.3678091",
   "coordinates": {
-    "latitude": 17.44367702161119,
-    "longitude": 78.36776618465711
+    "latitude": 17.4434109,
+    "longitude": 78.3678091
   },
   "timings": {
     "weekdays": "Sunday – Thursday: 12:00 PM – 11:00 PM",
