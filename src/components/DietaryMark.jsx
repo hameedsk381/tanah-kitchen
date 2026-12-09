@@ -1,10 +1,11 @@
 function DietaryMark({ nonVegetarian = false }) {
   const label = nonVegetarian ? 'Non-vegetarian' : 'Vegetarian'
-  const color = nonVegetarian ? 'text-red-800' : 'text-emerald-800'
+  const border = nonVegetarian ? 'border-rose-700' : 'border-emerald-600'
+  const dot = nonVegetarian ? 'bg-rose-700' : 'bg-emerald-600'
 
   return (
-    <span role="img" aria-label={label} title={label} className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded border border-current bg-white px-0.5 text-[10px] font-bold leading-none ${color}`}>
-      {nonVegetarian ? 'NV' : 'V'}
+    <span role="img" aria-label={label} title={label} className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border-2 bg-white ${border}`}>
+      <span className={`block h-2 w-2 rounded-full ${dot}`} />
     </span>
   )
 }
