@@ -152,7 +152,7 @@ export default function Home() {
               className="w-full h-full object-cover object-center filter brightness-[0.84] scale-105 transition-transform duration-1000 ease-out"
             />
           </picture>
-          <div className="absolute inset-0 bg-[#30120F]/82" />
+          <div className={`absolute inset-0 ${christmasLogo ? 'bg-[linear-gradient(180deg,#531512ed_0%,#38120ee6_43%,#30120fc9_100%)]' : 'bg-[#30120F]/82'}`} />
           {/* Bottom Edge Diffuse Transition */}
           <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-brochure-ink to-transparent z-[3]" />
         </div>
@@ -163,23 +163,35 @@ export default function Home() {
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center gap-4 text-center lg:gap-[clamp(.65rem,2.1svh,1.5rem)]"
         >
-          {todayHours && <p className="text-sm font-semibold text-brochure-copper">Today: {todayHours}</p>}
-          <h1 className="max-w-4xl text-balance font-display text-3xl font-extrabold leading-tight text-brochure-cream sm:text-5xl lg:text-[clamp(2.75rem,7.6svh,3.75rem)]">
-            Rooftop dining in Gachibowli
-          </h1>
-
-          <div className="h-0.5 w-16 rounded-full bg-brochure-copper" />
-
-          <p className="max-w-4xl px-2 font-body text-base font-light leading-relaxed text-[#FAF8F5]/95 md:text-lg">
-            South Indian food and craft cocktails at Tanah Kitchen & Bar. Dine indoors or under the open sky.
-          </p>
+          {christmasLogo ? (
+            <div className="w-full space-y-2 text-brochure-cream">
+              <p className="font-serif text-lg uppercase tracking-[0.15em] sm:text-2xl">The season of giving</p>
+              <h1 className="font-serif leading-none">
+                <span className="block text-[clamp(3.5rem,12vw,5.5rem)] font-bold tracking-tight text-[#FFE0A0] lg:text-[clamp(4.75rem,13svh,7.5rem)]">10% off</span>
+                <span className="mt-2 block text-xl uppercase tracking-wider sm:text-3xl">on all orders</span>
+              </h1>
+              <p className="pt-1 text-sm font-semibold text-[#FFE0A0] sm:text-base">Excludes corporate packages</p>
+              <p className="pt-1 text-sm sm:text-base">Tanah Kitchen &amp; Bar, Gachibowli</p>
+            </div>
+          ) : (
+            <>
+              {todayHours && <p className="text-sm font-semibold text-brochure-copper">Today: {todayHours}</p>}
+              <h1 className="max-w-4xl text-balance font-display text-3xl font-extrabold leading-tight text-brochure-cream sm:text-5xl lg:text-[clamp(2.75rem,7.6svh,3.75rem)]">
+                Rooftop dining in Gachibowli
+              </h1>
+              <div className="h-0.5 w-16 rounded-full bg-brochure-copper" />
+              <p className="max-w-4xl px-2 font-body text-base font-light leading-relaxed text-[#FAF8F5]/95 md:text-lg">
+                South Indian food and craft cocktails at Tanah Kitchen &amp; Bar. Dine indoors or under the open sky.
+              </p>
+            </>
+          )}
 
           <div className="flex w-full flex-col items-center justify-center gap-3 px-4 sm:flex-row sm:flex-wrap sm:px-0">
             <a
               href="/book"
-              className="wp-btn-pill bg-[#E5E2DC] text-[#5E332E] hover:bg-white hover:text-[#5E332E] shadow-lg w-full sm:w-auto text-center font-bold px-8 py-3.5 text-xs tracking-wider uppercase"
+              className={`wp-btn-pill w-full px-8 py-3.5 text-center text-xs font-bold uppercase tracking-wider text-brochure-ink shadow-lg hover:bg-white sm:w-auto ${christmasLogo ? 'bg-[#FFE0A0]' : 'bg-light-cream'}`}
             >
-              Reserve Your Table
+              {christmasLogo ? 'Book a table' : 'Reserve Your Table'}
             </a>
             <a
               href="/menu"
