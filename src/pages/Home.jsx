@@ -9,7 +9,9 @@ import {
   ChevronRight,
   ChevronDown,
   Clock,
-  Check
+  Check,
+  BellRing,
+  TreePine
 } from 'lucide-react'
 import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
 import { useMenu } from '../context/MenuContext'
@@ -165,7 +167,11 @@ export default function Home() {
         >
           {christmasLogo ? (
             <div className="w-full space-y-2 text-brochure-cream">
-              <p className="font-serif text-lg uppercase tracking-[0.15em] sm:text-2xl">The season of giving</p>
+              <div className="flex items-center justify-center gap-3 sm:gap-5">
+                <TreePine aria-hidden="true" className="size-6 shrink-0 text-[#FFE0A0] sm:size-8" strokeWidth={1.5} />
+                <p className="font-serif text-lg uppercase tracking-[0.15em] sm:text-2xl">The season of giving</p>
+                <BellRing aria-hidden="true" className="size-6 shrink-0 text-[#FFE0A0] sm:size-8" strokeWidth={1.5} />
+              </div>
               <h1 className="font-serif leading-none">
                 <span className="block text-[clamp(3.5rem,12vw,5.5rem)] font-bold tracking-tight text-[#FFE0A0] lg:text-[clamp(4.75rem,13svh,7.5rem)]">10% off</span>
                 <span className="mt-2 block text-xl uppercase tracking-wider sm:text-3xl">on all orders</span>
