@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { getChristmasLogo } from '../utils/christmasLogo'
 
 const STORAGE_KEY = 'tanah_festive_effects'
 
@@ -153,6 +155,56 @@ function Greeting() {
   )
 }
 
+function ChristmasOffer() {
+  const dialogRef = useRef(null)
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('tanah_christmas_offer_2026') === '1') return
+    } catch {
+      // The popup can still appear when session storage is unavailable.
+    }
+
+    const dialog = dialogRef.current
+    if (!dialog.open) dialog.showModal()
+  }, [])
+
+  function rememberDismissal() {
+    try {
+      sessionStorage.setItem('tanah_christmas_offer_2026', '1')
+    } catch {
+      // Dismissal still works for the current page visit.
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="The Season of Giving Christmas offer"
+      onClose={rememberDismissal}
+      className="fixed inset-0 m-auto max-h-none max-w-none overflow-hidden rounded-xl bg-[#38120E] p-0 shadow-2xl backdrop:bg-black/75"
+    >
+      <Link to="/book" onClick={() => dialogRef.current.close()} className="block focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/assets/christmas-2026-landscape.webp" width="1200" height="900" />
+          <img
+            src="/assets/christmas-2026-portrait.webp"
+            width="800"
+            height="1000"
+            alt="10% off on all orders at Tanah Kitchen & Bar. Excludes corporate packages. Book a table."
+            className="block h-auto w-auto max-h-[calc(100dvh-2rem)] max-w-[min(92vw,56rem)] object-contain"
+          />
+        </picture>
+      </Link>
+      <form method="dialog" className="absolute right-2 top-2">
+        <button type="submit" autoFocus aria-label="Close Christmas offer" className="grid size-11 place-items-center rounded-full bg-[#38120E] text-2xl leading-none text-white ring-1 ring-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <span aria-hidden="true">×</span>
+        </button>
+      </form>
+    </dialog>
+  )
+}
+
 export default function ChristmasEffects() {
   const [enabled, setEnabled] = useState(() => {
     try {
@@ -175,6 +227,7 @@ export default function ChristmasEffects() {
 
   return (
     <>
+      {getChristmasLogo('red') && <ChristmasOffer />}
       {enabled && (
         <>
           <div aria-hidden="true" className="xmas-lights" />
