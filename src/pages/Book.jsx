@@ -156,6 +156,7 @@ export default function Book() {
             <AnimatePresence mode="wait">
               {submitted ? (
                 <motion.div
+                  id="table-booking-success"
                   key="success"
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
