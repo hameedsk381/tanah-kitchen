@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { CheckCircle } from 'lucide-react'
 import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
 import { useSiteContent } from '../context/SiteContentContext'
+import { trackReservationSubmitted } from '../utils/tracking'
 
 const guestOptions = ['1 Guest', '2 Guests', '3 Guests', '4 Guests', '5 Guests', '6+ Guests']
 
@@ -77,6 +78,14 @@ export default function Reservation() {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Could not submit your reservation. Please try again.')
       }
+      const data = await res.json().catch(() => ({}))
+      trackReservationSubmitted({
+        reservationId: data.id,
+        source: 'reservation_section',
+        guests: form.guests,
+        date: form.date,
+        time: form.time,
+      })
       setSubmitted(true)
     } catch (err) {
       setSubmitError(err.message)

@@ -16,6 +16,7 @@ import { useMenu } from '../context/MenuContext'
 import { useSiteContent } from '../context/SiteContentContext'
 import { CorporatePackagesPreview } from '../components/CorporatePackagesSection'
 import { getChristmasLogo } from '../utils/christmasLogo'
+import { trackReservationSubmitted } from '../utils/tracking'
 
 const guestOptions = ['1-4 Guests', '5-10 Guests', '11-20 Guests', '21-50 Guests', '50+ Guests']
 
@@ -124,6 +125,14 @@ export default function Home() {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Could not submit your reservation. Please try again.')
       }
+      const data = await res.json().catch(() => ({}))
+      trackReservationSubmitted({
+        reservationId: data.id,
+        source: 'home_page',
+        guests: form.guests,
+        date: form.date,
+        time: form.time,
+      })
       setSubmitted(true)
     } catch (err) {
       setSubmitError(err.message)

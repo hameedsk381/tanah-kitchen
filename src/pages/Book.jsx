@@ -5,6 +5,7 @@ import { CheckCircle } from 'lucide-react'
 import { bookingDateToday, isBookingDate, isBookingPhone } from '../../shared/booking.js'
 import { CorporatePackagesPreview } from '../components/CorporatePackagesSection'
 import { useSiteContent } from '../context/SiteContentContext'
+import { trackReservationSubmitted } from '../utils/tracking'
 
 const DEFAULT_FORM = {
   name: '',
@@ -97,6 +98,14 @@ export default function Book() {
         if (data.fields && showFieldErrors(data.fields)) return
         throw new Error(data.error || 'Could not submit your reservation. Please try again.')
       }
+      const data = await res.json().catch(() => ({}))
+      trackReservationSubmitted({
+        reservationId: data.id,
+        source: 'book_page',
+        guests: form.guests,
+        date: form.date,
+        time: form.time,
+      })
       setSubmitted(true)
     } catch (err) {
       setSubmitError(err.message)
